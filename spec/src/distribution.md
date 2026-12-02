@@ -725,3 +725,7 @@ refresh creates no plugin release, public artifact or registry dispatch.
 
 The private fixture root adopts published API ^0.6.14 alongside patched
 i18next 26. It adds no plugin release intent or public registry dispatch.
+
+Registry fixture validation retains patched cross-spawn 7.1 and ws 8.23
+security ranges. Frozen installs and the normal audit, package and artifact
+checks remain required before a consumer advances its fixture source pin.

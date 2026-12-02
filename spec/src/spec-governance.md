@@ -860,3 +860,7 @@ API 0.6.14's new localization peer metadata enters through a reviewed,
 source-bound transition. Its receipt binds the immutable base, unchanged policy,
 exact manifest/lock/workspace bytes, canonical slots and complete path set.
 Ordinary intake continues rejecting other metadata and source-scope changes.
+
+The registry fixture dependency graph applies patched cross-spawn 7.1 and ws
+8.23 security ranges without bypassing LP-SPEC-057's audit. Frozen installs and
+the normal archive/build checks remain required before consuming a new pin.

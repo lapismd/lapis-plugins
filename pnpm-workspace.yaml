@@ -31,6 +31,8 @@ onlyBuiltDependencies:
   - esbuild
 
 overrides:
+  cross-spawn@>=7.0.0 <7.1.0: ">=7.1.0 <8"
+  ws@>=8.0.0 <8.23.0: ">=8.23.0 <9"
   # The workspace package is still 0.1.6 until Changesets applies the 0.2.0
   # release. Dependents declare ^0.2.0, which npm does not have yet, so this
   # install uses the workspace package that will be published as 0.2.0.
