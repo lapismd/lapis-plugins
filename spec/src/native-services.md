@@ -494,3 +494,7 @@ native engine revision, generated native contract, feature gate or host custody.
 
 The API 0.6.14 fixture intake changes only the private registry development
 graph; native revisions, host custody and feature authority retain their gates.
+
+Registry fixture validation retains patched cross-spawn 7.1 and ws 8.23
+security ranges. Frozen installs and the normal audit, package and artifact
+checks remain required before a consumer advances its fixture source pin.
