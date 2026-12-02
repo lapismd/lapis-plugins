@@ -263,3 +263,7 @@ inherited API peer resolution. The retained API 0.2.3 declaration produces a
 visible legacy peer warning; this private validation context does not change
 that published contract or qualify Sync for installation or publication.
 Retirement guards, unfinished test skips and workspace exclusions remain in force.
+
+The separately frozen Sync validation graph retains patched cross-spawn, ws
+and minimatch ranges for current audit findings. Its existing recorded audit
+exceptions remain unchanged; no hosted capability or publication is enabled.
