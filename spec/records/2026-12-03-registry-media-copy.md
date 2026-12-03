@@ -30,8 +30,7 @@ Beancount, Tasks, and Notebook card contracts.
 Local validation passes: specification, App ownership, all 17 package check and
 unit tasks, all 16 package builds including publint, npm pack acceptance, 285
 release-tooling tests, and all eight Storybook shards (414 tests in 73 files).
-The cold catalog build and DOCX capture pass. Full byte reproduction is running
-separately and must pass before PR delivery. The unavailable Omarchy host was
+The cold catalog build and DOCX capture pass. Full byte reproduction passes for all 60 items (240 files). The unavailable Omarchy host was
 reported; these local results do not establish hosted Ubuntu qualification.
 
 The required audit exposed an existing DOMPurify advisory. Its existing
