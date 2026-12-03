@@ -267,3 +267,7 @@ Retirement guards, unfinished test skips and workspace exclusions remain in forc
 The separately frozen Sync validation graph retains patched cross-spawn, ws
 and minimatch ranges for current audit findings. Its existing recorded audit
 exceptions remain unchanged; no hosted capability or publication is enabled.
+
+The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
+copy bounds and bundled Inter rendering. Its image audit covers every declared
+preview, split, light, and dark variant independently of plugin runtime acceptance.

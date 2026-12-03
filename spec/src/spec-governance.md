@@ -864,3 +864,7 @@ Ordinary intake continues rejecting other metadata and source-scope changes.
 The registry fixture dependency graph applies patched cross-spawn 7.1 and ws
 8.23 security ranges without bypassing LP-SPEC-057's audit. Frozen installs and
 the normal archive/build checks remain required before consuming a new pin.
+
+Registry media qualification uses the shared browser-measured Inter compositor
+and the generated-card Storybook preview described in [Registry Media](registry-media.md).
+Its image audit is separate from native service and platform acceptance.

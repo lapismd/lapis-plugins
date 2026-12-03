@@ -224,5 +224,13 @@
   },
   "stories/plugins/history/remotes/NativeSynchronization.stories.ts": {
     "kind": "application"
+  },
+  "stories/plugins/_shared/registry/RegistryCards.stories.ts": {
+    "kind": "integration",
+    "requirement": "LP-SPEC-043",
+    "reason": "Reviews the actual generated registry raster assets in every theme and preview size; source App behavior remains governed by each fixed registry capture story."
+  },
+  "stories/plugins/docx/RegistryScreenshots.stories.ts": {
+    "kind": "application"
   }
 }

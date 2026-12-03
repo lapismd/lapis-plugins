@@ -385,3 +385,7 @@ focusable tooltip trigger so their unavailable explanation remains reachable.
 This applies to admitted remote actions and retained backup-service controls.
 
 History 0.5.1 has [verified GitHub signing and live registry delivery](../../../records/2026-11-16-history-051-publication.md), superseding the pending keyboard patch publication. Host acceptance and releases remain separately owned.
+
+The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
+copy bounds and bundled Inter rendering. Its image audit covers every declared
+preview, split, light, and dark variant independently of plugin runtime acceptance.

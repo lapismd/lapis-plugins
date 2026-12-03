@@ -164,3 +164,7 @@ retains package identity, explicit App ownership and separate native/release gat
 The Markdown peer and development ranges also admit compatible `^0.3.0` while
 retaining the existing 0.2 floor. [Peer release qualification](../../../records/2026-11-14-skill-release-peer-versioning.md)
 keeps this compatible dependency intake on its declared independent bump.
+
+The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
+copy bounds and bundled Inter rendering. Its image audit covers every declared
+preview, split, light, and dark variant independently of plugin runtime acceptance.

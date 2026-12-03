@@ -124,6 +124,7 @@ const siblingDesignCoreAliases = usesSiblingDesignCore
 
 const config: StorybookConfig = {
   stories: [
+    "../stories/plugins/_shared/registry/RegistryCards.stories.ts",
     ...pluginPackages.map(
       (plugin) =>
         `../stories/plugins/${plugin.directory}/**/*.stories.@(js|ts|svelte)`,
