@@ -141,3 +141,7 @@ The public API peer admits released `^0.6.0` alongside its existing 0.2 and
 Language Service 0.1.6, Workspace 0.4.3, Core 0.13.2 and Mira 0.2 through
 registry exports. [Registry qualification](../../../records/2026-11-14-skills-api06-release-intake.md)
 retains package identity, explicit App ownership and separate native/release gates.
+
+The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
+copy bounds and bundled Inter rendering. Its image audit covers every declared
+preview, split, light, and dark variant independently of plugin runtime acceptance.

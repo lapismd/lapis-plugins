@@ -369,3 +369,7 @@ explicit real App and WorkspaceShell. It verifies accessible filename/path
 naming, real vault-leaf opening, retained result visibility and the production
 empty state without the retired shared AI chat harness (LP-SPEC-061). Native
 chat/transcript retention remains a separate host integration boundary.
+
+The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
+copy bounds and bundled Inter rendering. Its image audit covers every declared
+preview, split, light, and dark variant independently of plugin runtime acceptance.

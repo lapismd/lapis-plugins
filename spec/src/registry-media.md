@@ -50,10 +50,11 @@ All sources live under `Plugins/<Plugin>/Registry Screenshots` and carry both
 | Slides        | Full-screen Goals presentation                                                |
 | Source Editor | Focused JSON editor                                                           |
 | Spell Check   | Suggestions and Problems, Editor action popover                               |
-| CSV           | Open table, coloured source, note embed, find, canvas sheet, embedded canvas |
+| CSV           | Open table, coloured source, note embed, find, canvas sheet, embedded canvas  |
 | Word Count    | Complete shell with both sidebars closed and status bar                       |
-| PDF           | Open PDF with both sidebars closed, and a note that embeds that file         |
-| Transcripts   | Spoken reading with both sidebars closed, and a note that embeds the call    |
+| DOCX          | Open Word document and the same file embedded in a reading note               |
+| PDF           | Open PDF with both sidebars closed, and a note that embeds that file          |
+| Transcripts   | Spoken reading with both sidebars closed, and a note that embeds the call     |
 
 CSV is an active catalog package. Registry media selection includes
 `Plugins/CSV/Registry Screenshots`.
@@ -128,7 +129,12 @@ The two 2400x1600 browser captures are the only raster inputs. Composition uses 
 bundled Inter face at the fixed 400-700 weights used by the Notebook Navigator
 reference, with heavier and slightly larger headline and supporting copy. A
 fixed black canvas and allowlisted palette preserve inline description colours
-while wrapping deterministically. The complete copy block is vertically
+while wrapping deterministically. Chromium MUST load, measure, and paint the
+bundled Inter face for marketing copy; an SVG renderer's platform font fallback
+MUST NOT determine output. Line wrapping MUST use rendered pixel widths inside
+the fixed 768px left column, retaining a 64px clear gap before the product frame.
+The compositor MUST reject missing fonts and measured horizontal or vertical
+overflow before writing media. The complete copy block is vertically
 centred, with a deliberate visual gap between the eyebrow and headline. Copy
 always occupies the left region. A `full-shell` card fits the complete 3:2
 capture into a 1440x960 frame on the right and MUST preserve both horizontal
@@ -145,7 +151,8 @@ diagonal across the full product capture. Text or image overflow, unexpected dim
 missing tags, theme mismatch, split mismatch, and stale bytes are failures.
 
 Registry capture is independent from Visual Delta baseline review. Generated
-cards remain reviewable through the local source registry preview, while their
+cards remain reviewable through `Plugins/Registry Media/Generated Cards` in
+Storybook, with every plugin and all four output variants selectable, while their
 source stories remain `visual-pending` until a separate baseline approval.
 
 Bases registry captures use a private forty-record project portfolio, retaining
@@ -160,3 +167,8 @@ Private signed-catalog acceptance MUST stage every declared media image with
 its URL, source URL, dimensions, byte count and SHA-256. It MUST retain all
 declared gallery IDs after public schema normalisation. Packed registry.json
 MUST match the source metadata, including Kanban and Activity capture entries.
+
+DOCX registry media uses its declared `Banner` and `EmbeddedNote` stories over
+the existing real-App viewing fixture. Capture asserts a rendered page canvas
+and the embed caption before composing each theme, replacing the malformed
+light gallery artifact with governed output.

@@ -382,3 +382,7 @@ The reviewed first-party maintenance intake updates `@lapismd/mira-editor` `~0.0
 retains the package identity, existing App ownership and independent release
 intent. This dependency qualification does not replace its functional,
 interaction, accessibility or publication gates.
+
+The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
+copy bounds and bundled Inter rendering. Its image audit covers every declared
+preview, split, light, and dark variant independently of plugin runtime acceptance.

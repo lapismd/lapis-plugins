@@ -322,6 +322,7 @@ function registryStoryTitle(directory) {
     csv: "CSV",
     canvas: "Canvas",
     pdf: "PDF",
+    docx: "DOCX",
     transcripts: "Transcripts",
     wordcount: "Word Count",
   };

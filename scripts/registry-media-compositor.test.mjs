@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { registryMediaPlugins } from "./registry-media-catalog.mjs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -173,3 +175,82 @@ function assertSplitCoverage(decoded, dark, light) {
     `light share was ${lightShare}`
   );
 }
+
+test("Bases filter marketing copy leaves a clear gutter before the screenshot", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const metadata = JSON.parse(
+    await readFile(path.join(root, "packages/bases/registry.json"), "utf8")
+  );
+  const card = metadata.gallery.find((item) => item.id === "table").card;
+  const source = await solidCapture("#171717");
+  const media = await composeRegistryMedia({
+    lightSource: source,
+    darkSource: source,
+    focus: "full-shell",
+    card,
+    fontPath: defaultRegistryMediaFontPath(root),
+  });
+  const decoded = await sharp(media.dark)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let copyPixelsInGutter = 0;
+  for (let y = 100; y < 1500; y++) {
+    for (let x = 848; x < 912; x++) {
+      if (Math.max(...pixel(decoded, x, y)) > 100) copyPixelsInGutter++;
+    }
+  }
+  assert.equal(
+    copyPixelsInGutter,
+    0,
+    "marketing text must fit before the 64px gap to the screenshot"
+  );
+});
+
+for (const plugin of registryMediaPlugins) {
+  test(`${plugin.directory}: generated gallery text stays out of the screenshot gutter`, async () => {
+    const metadata = JSON.parse(
+      await readFile(
+        path.join(root, "packages", plugin.directory, "registry.json"),
+        "utf8"
+      )
+    );
+    for (const item of metadata.gallery) {
+      for (const [variant, image] of Object.entries(item.images)) {
+        const scale = variant === "preview" ? 0.5 : 1;
+        const { data, info } = await sharp(
+          path.join(root, "packages", plugin.directory, image.path)
+        )
+          .extract({
+            left: 848 * scale,
+            top: 80 * scale,
+            width: 64 * scale,
+            height: 1440 * scale,
+          })
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        let count = 0;
+        for (let offset = 0; offset < data.length; offset += info.channels) {
+          if (Math.max(...data.subarray(offset, offset + 3)) > 100) count++;
+        }
+        assert.equal(
+          count,
+          0,
+          `${plugin.directory}/${item.id}.${variant}: marketing text intrudes into the gap before the screenshot`
+        );
+      }
+    }
+  });
+}
+
+
+test("registry composition rejects an undecodable bundled font", async () => {
+  const source = await solidCapture("#171717");
+  await assert.rejects(composeRegistryMedia({
+    lightSource: source, darkSource: source, focus: "full-shell",
+    card: {
+      headline: [{ text: "No fallback", tone: "neutral" }],
+      description: [{ text: "The bundled face is required.", tone: "neutral" }],
+    },
+    fontPath: path.join(root, "package.json"),
+  }), /font|Font|NetworkError/);
+});
