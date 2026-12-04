@@ -165,3 +165,9 @@ interaction, accessibility or publication gates.
 The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
 copy bounds and bundled Inter rendering. Its image audit covers every declared
 preview, split, light, and dark variant independently of plugin runtime acceptance.
+
+## Packaged agent skill
+
+The registry archive and npm package include the `lapis-transcripts` skill.
+The manifest declares its package-relative directory through `agentSkills`.
+The host discovers the skill through the vault's enabled plugin installation.

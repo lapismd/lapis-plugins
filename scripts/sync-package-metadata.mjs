@@ -520,7 +520,7 @@ function normalizePackage(packageJson, manifest, plugin) {
     "LICENSE.md",
     "!dist/**/*.test.*",
     "!dist/**/*.spec.*",
-    ...(["bases", "canvas", "markdown"].includes(plugin.directory)
+    ...(manifest.lapis?.contributes?.agentSkills?.length
       ? ["skills", "skills.json"]
       : []),
   ];
@@ -528,6 +528,8 @@ function normalizePackage(packageJson, manifest, plugin) {
   normalized.svelte = "./dist/index.js";
   normalized.types = "./dist/index.d.ts";
   normalized.exports = normalizeExports(normalized.exports);
+  if (manifest.lapis?.contributes?.agentSkills?.length)
+    normalized.exports["./skills.json"] = "./skills.json";
   normalized.scripts = normalizeScripts(packageJson.scripts ?? {});
   moveHostPackagesToPeers(normalized);
   for (const specifier of editorSharedDependencies.get(plugin.directory) ??

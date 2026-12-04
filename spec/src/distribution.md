@@ -1,5 +1,7 @@
 # Distribution and Releases
 
+Release preparation stages declared skill directories into the signed payload and publishes matching skill files in the npm package.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

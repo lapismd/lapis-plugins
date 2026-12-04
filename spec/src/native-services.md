@@ -1,5 +1,7 @@
 # Native first-party plugin services
 
+The native host can verify declared skill files from a vault installation without executing its renderer or acquiring a plugin service grant.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

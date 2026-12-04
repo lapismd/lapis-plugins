@@ -1,5 +1,7 @@
 # Specification Governance
 
+When skill packaging changes metadata synchronization, update the release runtime binding and verify both the npm tarball and the signed archive.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.
