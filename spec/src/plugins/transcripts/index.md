@@ -171,3 +171,12 @@ preview, split, light, and dark variant independently of plugin runtime acceptan
 The registry archive and npm package include the `lapis-transcripts` skill.
 The manifest declares its package-relative directory through `agentSkills`.
 The host discovers the skill through the vault's enabled plugin installation.
+
+## Signed archive read operations
+
+The installable package contributes saved transcript discovery, reading and filtered
+search through the host's shared operation catalog. The read handler uses the
+same parser as the reading view and returns the saved source revision,
+original timestamps, and UTF-16 source ranges. Pagination and filters apply to
+speaker turns in one saved document. The operations require an enabled
+installation and an explicit grant for the selected vault.

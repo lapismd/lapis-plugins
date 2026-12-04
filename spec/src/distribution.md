@@ -734,3 +734,7 @@ checks remain required before a consumer advances its fixture source pin.
 
 Registry builds resolve the patched minimatch 11.0.10 through the existing
 Notes API dependency range. Package and archive coordinates are unchanged.
+
+Signed plugin payloads can contain an optional self-contained read-operation
+module and its catalog. The package runtime and the headless provider are
+separate package entries.
