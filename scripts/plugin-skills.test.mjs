@@ -39,7 +39,7 @@ function prose(markdown) {
     })
     .join("\n");
 }
-for (const plugin of ["bases", "canvas", "markdown"]) {
+for (const plugin of ["bases", "canvas", "markdown", "transcripts"]) {
   test(`${plugin} packaged skill matches the manifest and its source files`, async () => {
     const root = new URL(`../packages/${plugin}/`, import.meta.url);
     const manifest = JSON.parse(await readFile(new URL("manifest.json", root)));
@@ -106,7 +106,7 @@ for (const plugin of ["bases", "canvas", "markdown"]) {
   });
 }
 
-for (const plugin of ["bases", "canvas", "markdown"]) {
+for (const plugin of ["bases", "canvas", "markdown", "transcripts"]) {
   test(`${plugin} npm and signed archive contain every skill resource`, async () => {
     const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
     const { tmpdir } = await import("node:os");

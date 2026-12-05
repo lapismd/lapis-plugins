@@ -42,6 +42,14 @@
           "requiresReloadOnUpdate": false
         }
       }
+    },
+    "contributes": {
+      "agentSkills": [
+        {
+          "name": "lapis-transcripts",
+          "directory": "skills/lapis-transcripts"
+        }
+      ]
     }
   }
 }
