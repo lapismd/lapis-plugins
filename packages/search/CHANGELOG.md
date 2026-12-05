@@ -1,5 +1,11 @@
 # Search changelog
 
+## 0.1.18
+
+### Patch Changes
+
+- [#192](https://github.com/lapismd/lapis-plugins/pull/192) [`6389f44`](https://github.com/lapismd/lapis-plugins/commit/6389f44b74fca7a7ecee1201537cb11e57a56a3a) Thanks [@lapismd-dependency-bot](https://github.com/apps/lapismd-dependency-bot)! - Refresh first-party Lapis dependencies to the published versions recorded in this pull request.
+
 ## 0.1.17
 
 ### Patch Changes
