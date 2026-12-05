@@ -734,6 +734,8 @@ approve or replace Visual Delta baselines.
 
 LN-HIST-019 records the passive History feedback regression at its owning helper and keeps source checks, rebuilt package consumer acceptance and published-image acceptance distinct. Temporary consumer tarball overrides are isolated validation inputs and are not committed dependency protocols or release evidence.
 
+The History patch Changeset records the merged Repository status and Settings search behavior. The tests in its owning History chapter remain the source qualification for this release.
+
 ## Compatibility audit evidence
 
 LN-BASE-045 governs the documentation-derived Bases audit. Its generated reports
