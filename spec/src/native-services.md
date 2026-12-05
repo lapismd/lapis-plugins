@@ -502,3 +502,6 @@ checks remain required before a consumer advances its fixture source pin.
 Registry media qualification uses the shared browser-measured Inter compositor
 and the generated-card Storybook preview described in [Registry Media](registry-media.md).
 Its image audit is separate from native service and platform acceptance.
+
+The workspace minimatch refresh affects JavaScript dependency resolution.
+Native service crate pins and installation admission remain unchanged.
