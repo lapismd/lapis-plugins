@@ -59,27 +59,7 @@ export function intakeFacts(policy, files) {
     "packages/transcripts/package.json",
     "packages/wordcount/package.json",
   ]);
-  assert.deepEqual(policy.chapters, [
-    "spec/src/distribution.md",
-    "spec/src/spec-governance.md",
-    "spec/src/native-services.md",
-    "spec/src/plugins/bases/index.md",
-    "spec/src/plugins/bookmarks/index.md",
-    "spec/src/plugins/canvas/index.md",
-    "spec/src/plugins/csv/index.md",
-    "spec/src/plugins/docx/index.md",
-    "spec/src/plugins/graph/index.md",
-    "spec/src/plugins/history/index.md",
-    "spec/src/plugins/markdown-lint/index.md",
-    "spec/src/plugins/markdown/index.md",
-    "spec/src/plugins/pdf/index.md",
-    "spec/src/plugins/search/index.md",
-    "spec/src/plugins/slides/index.md",
-    "spec/src/plugins/source-editor/index.md",
-    "spec/src/plugins/spellcheck/index.md",
-    "spec/src/plugins/transcripts/index.md",
-    "spec/src/plugins/wordcount/index.md",
-  ]);
+  assert.deepEqual(policy.chapters, ["spec/src/dependency-intake.md"]);
   assert.deepEqual(Object.keys(policy).sort(), [
     "chapters",
     "dependencies",
@@ -214,9 +194,15 @@ export function verifyIntake({
 }) {
   const policy = JSON.parse(policyBytes),
     facts = intakeFacts(policy, files);
-  for (const path of policy.chapters)
+  for (const path of policy.chapters) {
+    if (
+      Buffer.byteLength(documents[path] ?? "") > 32768 ||
+      (documents[path] ?? "").split("\n").length > 400
+    )
+      fail("canonical intake chapter exceeds reviewed size bound");
     if (slot(documents[path], policy).managed !== intakeSlot(policy, facts))
       fail("managed source facts differ from actual inputs");
+  }
   if (!before) return facts;
   const old = intakeFacts(policy, before);
   for (const [path, groups] of Object.entries(old.manifests))
