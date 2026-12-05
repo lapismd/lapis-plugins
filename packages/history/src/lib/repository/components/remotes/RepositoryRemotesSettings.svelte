@@ -5,6 +5,7 @@
   import BackupCard from "../backup/BackupCard.svelte";
   import RemoteConnectionSettings from "./RemoteConnectionSettings.svelte";
   import RemoteCredentialsSettings from "./RemoteCredentialsSettings.svelte";
+  import { REMOTES_SETTINGS_DESCRIPTION } from "./remote-settings-search.js";
   import type {
     RemotesSettingsActions,
     RemotesSettingsState,
@@ -33,10 +34,7 @@
 <div class="remotes-settings" data-remotes-settings>
   <div class="intro">
     <h2>Remotes and credentials</h2>
-    <p>
-      Choose a remote for each repository. Connections are independent; saving a connection never
-      transfers data.
-    </p>
+    <p>{REMOTES_SETTINGS_DESCRIPTION}</p>
   </div>
   {#each snapshot.targets as target (target.target)}<RemoteConnectionSettings
       {target}

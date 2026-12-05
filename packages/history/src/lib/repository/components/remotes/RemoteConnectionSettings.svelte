@@ -11,6 +11,13 @@
   import RepositoryRemoteActions from "./RepositoryRemoteActions.svelte";
   import RemotePushReview from "./RemotePushReview.svelte";
   import {
+    REMOTE_CONNECTION_FIELDS,
+    remoteFieldId,
+    remoteTargetDescription,
+    remoteTargetSettingId,
+    usesSavedCredential,
+  } from "./remote-settings-search.js";
+  import {
     remoteDisplayUrl,
     credentialMatchesRemote,
     remoteTargetLabel,
@@ -58,9 +65,7 @@
   const label = $derived(remoteTargetLabel(target.target));
   const busy = $derived(pending || Boolean(target.busy));
   const dirty = $derived(JSON.stringify(draft) !== JSON.stringify(target.connection));
-  const needsCredential = $derived(
-    draft.authentication === "token" || draft.authentication === "forge",
-  );
+  const needsCredential = $derived(usesSavedCredential(draft.authentication));
   const eligible = $derived(
     snapshot.credentials.filter(
       (credential) =>
@@ -100,14 +105,18 @@
   };
 </script>
 
-<section data-remote-target={target.target} aria-label={label} aria-busy={busy} class="remote-target-settings">
+<section
+  data-remote-target={target.target}
+  data-setting-id={remoteTargetSettingId(target.target)}
+  aria-label={label}
+  aria-busy={busy}
+  class="remote-target-settings"
+>
   <BackupCard
     title={label}
     Icon={target.target === "backup" ? Cloud : GitBranch}
     padded={false}
-    description={target.target === "backup"
-      ? "Publish recoverable vault checkpoints to a separate remote backup."
-      : "Fetch and publish selected bookmarks from this vault’s Git-backed JJ repository."}
+    description={remoteTargetDescription(target.target)}
   >
     {#snippet actions()}<Badge variant="secondary">{status[target.status]}</Badge>{/snippet}
     <form
@@ -119,7 +128,8 @@
     >
       <Field.Group class="connection-fields">
         <Field.Field
-          ><Field.Label for={`${id}-name`}>Remote name</Field.Label><Input
+          data-setting-id={remoteFieldId(target.target, "name")}
+          ><Field.Label for={`${id}-name`}>{REMOTE_CONNECTION_FIELDS.name.title}</Field.Label><Input
             id={`${id}-name`}
             bind:value={draft.name}
             disabled={busy}
@@ -128,7 +138,8 @@
           /></Field.Field
         >
         <Field.Field
-          ><Field.Label for={`${id}-branch`}>Remote branch</Field.Label><Input
+          data-setting-id={remoteFieldId(target.target, "branch")}
+          ><Field.Label for={`${id}-branch`}>{REMOTE_CONNECTION_FIELDS.branch.title}</Field.Label><Input
             id={`${id}-branch`}
             bind:value={draft.branch}
             disabled={busy}
@@ -136,8 +147,10 @@
             autocomplete="off"
           /></Field.Field
         >
-        <Field.Field class="wide"
-          ><Field.Label for={`${id}-url`}>Remote URL</Field.Label><Input
+        <Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "url")}
+          ><Field.Label for={`${id}-url`}>{REMOTE_CONNECTION_FIELDS.url.title}</Field.Label><Input
             id={`${id}-url`}
             bind:value={draft.url}
             disabled={busy}
@@ -147,11 +160,13 @@
             spellcheck={false}
           />
           <Field.Description
-            >HTTPS or SSH address. Keep passwords and tokens in credentials.</Field.Description
+            >{REMOTE_CONNECTION_FIELDS.url.description}</Field.Description
           ></Field.Field
         >
-        {#if target.target === "original"}<Field.Field class="wide"
-            ><Field.Label for={`${id}-bookmark`}>Local bookmark to publish</Field.Label
+        {#if target.target === "original"}<Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "bookmark")}
+          ><Field.Label for={`${id}-bookmark`}>{REMOTE_CONNECTION_FIELDS.bookmark.title}</Field.Label
             ><BackupSelect
               id={`${id}-bookmark`}
               bind:value={draft.bookmark}
@@ -159,11 +174,13 @@
               options={target.bookmarks.map((value) => ({ value, label: value }))}
             />
             <Field.Description
-              >Only the selected committed bookmark is published. Current file edits stay local.</Field.Description
+              >{REMOTE_CONNECTION_FIELDS.bookmark.description}</Field.Description
             ></Field.Field
           >{/if}
-        <Field.Field class="wide"
-          ><Field.Label for={`${id}-authentication`}>Authentication</Field.Label><BackupSelect
+        <Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "authentication")}
+          ><Field.Label for={`${id}-authentication`}>{REMOTE_CONNECTION_FIELDS.authentication.title}</Field.Label><BackupSelect
             id={`${id}-authentication`}
             bind:value={draft.authentication}
             disabled={busy}
@@ -173,8 +190,10 @@
             }}
           /></Field.Field
         >
-        {#if needsCredential}<Field.Field class="wide"
-            ><Field.Label for={`${id}-credential`}>Saved credential</Field.Label><BackupSelect
+        {#if needsCredential}<Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "credential")}
+          ><Field.Label for={`${id}-credential`}>{REMOTE_CONNECTION_FIELDS.credential.title}</Field.Label><BackupSelect
               id={`${id}-credential`}
               bind:value={draft.credential}
               disabled={busy || snapshot.storage !== "available"}
@@ -188,7 +207,7 @@
               ]}
             />
             <Field.Description
-              >Manage accounts and access tokens in Credentials below.</Field.Description
+              >{REMOTE_CONNECTION_FIELDS.credential.description}</Field.Description
             ></Field.Field
           >{/if}
         {#if draft.authentication.startsWith("ssh-")}<p class="wide guidance">

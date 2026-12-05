@@ -64,6 +64,42 @@ export const Desktop: Story = {
     ).toBeVisible();
   },
 };
+export const SettingsSearch: Story = {
+  args: { host: "desktop" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole(
+      "group",
+      { name: "JJ Log header" },
+      { timeout: 30_000 }
+    );
+    const runtime = await settings(canvasElement);
+    const search = canvas.getByRole("searchbox", { name: "Search settings" });
+    await userEvent.type(search, "connections are independent");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open Remotes and credentials" })
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("heading", { name: "Remotes and credentials" })
+          .closest("[data-setting-id]")
+      ).toHaveClass("ui-workspace-settings__search-hit")
+    );
+    await userEvent.type(search, "manage accounts and access tokens");
+    const backupResult = canvas.getByRole("button", {
+      name: /Saved credential.*Vault backup/,
+    });
+    await userEvent.click(backupResult);
+    const backup = await canvas.findByRole("region", { name: "Vault backup" });
+    const row = within(backup)
+      .getByText("Saved credential", { exact: true })
+      .closest("[data-setting-id]");
+    await waitFor(() =>
+      expect(row).toHaveClass("ui-workspace-settings__search-hit")
+    );
+    await expect(runtime.commands).toEqual([]);
+  },
+};
 export const FooterAndLog: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -94,9 +130,11 @@ export const FooterAndLog: Story = {
     const footer = within(
       await canvas.findByRole("contentinfo", { name: "Workspace status" })
     );
-    await userEvent.click(
-      await footer.findByRole("button", { name: "Expand repository status" })
-    );
+    const toggle = await footer.findByRole("button", {
+      name: "Expand repository status",
+    });
+    await expect(toggle.closest('[data-ui-part="left"]')).not.toBeNull();
+    await userEvent.click(toggle);
     await expect(footer.getByText("Saved locally")).toBeVisible();
     await userEvent.click(
       footer.getByRole("button", { name: /Working copy details:/ })

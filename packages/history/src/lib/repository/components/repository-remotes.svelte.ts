@@ -12,6 +12,7 @@ import type {
 } from "../controllers/remotes-settings.js";
 import type { RepositoryPlugin } from "./repository-plugin.js";
 import RemoteReviewHost from "./remotes/RemoteReviewHost.svelte";
+import { REMOTES_SETTINGS_DESCRIPTION } from "./remotes/remote-settings-search.js";
 import { NativeSyncObserver } from "../controllers/native-sync-observer.js";
 export const REMOTES_SETTINGS = "repository-history.remotes";
 /** One enabled plugin owns native observation and reviews, independent of footer
@@ -61,6 +62,7 @@ export class RepositoryRemotes {
       id: REMOTES_SETTINGS,
       type: "custom",
       title: "Remotes and credentials",
+      description: REMOTES_SETTINGS_DESCRIPTION,
       presentation: "full-width",
       component: NativeRemotesSettings,
       remotes: this,
