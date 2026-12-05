@@ -1,5 +1,11 @@
 # Transcripts
 
+## 0.2.14
+
+### Patch Changes
+
+- [#182](https://github.com/lapismd/lapis-plugins/pull/182) [`30a359a`](https://github.com/lapismd/lapis-plugins/commit/30a359a4580453cfc2f0a2c7755bd79a22df19ee) Thanks [@stevejuma](https://github.com/stevejuma)! - Package the Transcripts agent skill for discovery and installation from the enabled vault plugin.
+
 ## 0.2.13
 
 ### Patch Changes
