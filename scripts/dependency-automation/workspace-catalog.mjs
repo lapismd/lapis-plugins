@@ -99,7 +99,7 @@ export function verifyCatalogTransition(
         if (Object.hasOwn(packages, identity))
           fail("ambiguous first-party identity");
         const normalized = walk(row);
-        if (policy.dependencies.includes(name))
+        if (key === `${name}@${versions[name]}`)
           normalized.resolution = {
             ...normalized.resolution,
             integrity: "<selected>",
