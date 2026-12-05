@@ -1,5 +1,11 @@
 # Transcripts
 
+## 0.3.0
+
+### Minor Changes
+
+- [#183](https://github.com/lapismd/lapis-plugins/pull/183) [`55c1afc`](https://github.com/lapismd/lapis-plugins/commit/55c1afcd6fbb47bd90824ff8608b1430c185e0dc) Thanks [@stevejuma](https://github.com/stevejuma)! - Contribute signed read and search operations for saved transcript turns, including timestamps, source ranges and revisions.
+
 ## 0.2.14
 
 ### Patch Changes
