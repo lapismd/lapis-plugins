@@ -46,7 +46,7 @@
     "./skills.json": "./skills.json"
   },
   "dependencies": {
-    "@lapismd/design-core": "^0.13.8",
+    "@lapismd/design-core": "^0.13.9",
     "@lucide/svelte": "^0.523.0"
   },
   "peerDependencies": {
