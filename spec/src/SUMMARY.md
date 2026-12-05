@@ -1,6 +1,7 @@
 # Summary
 
 - [Specification governance](spec-governance.md)
+- [First-party dependency intake](dependency-intake.md)
 - [Distribution and releases](distribution.md)
 - [Registry media](registry-media.md)
 - [Native plugin services](native-services.md)

@@ -1,5 +1,6 @@
 import { isDeepStrictEqual as equal } from "node:util";
 import YAML from "yaml";
+import { registryPeerIdentity } from "./registry-peer-context.mjs";
 
 const firstParty = (name) => /^@(?:lapismd|lapis-notes)\//.test(name);
 export function verifyImmutablePackages(policy, before, files, old, facts) {
@@ -91,6 +92,19 @@ export function verifyCatalogTransition(
       ])
         for (const name of policy.dependencies)
           if (row[type]?.[name]) row[type][name].specifier = "<range>";
+    for (const row of Object.values(settings.importers ?? {}))
+      for (const type of [
+        "dependencies",
+        "optionalDependencies",
+        "devDependencies",
+      ])
+        for (const value of Object.values(row[type] ?? {}))
+          if (
+            value &&
+            typeof value === "object" &&
+            typeof value.version === "string"
+          )
+            value.version = registryPeerIdentity(value.version);
     const packages = {};
     for (const [key, row] of Object.entries(lock.packages ?? {}))
       if (firstParty(key)) {
@@ -116,7 +130,11 @@ export function verifyCatalogTransition(
         (type) =>
           Object.entries(row[type] ?? {})
             .filter(([name]) => firstParty(name))
-            .map(([name, version]) => [type, name, walk(version, name)]),
+            .map(([name, version]) => [
+              type,
+              name,
+              registryPeerIdentity(walk(version, name)),
+            ]),
       );
       if (!firstParty(key) && !peers(key).length && !references.length)
         continue;
