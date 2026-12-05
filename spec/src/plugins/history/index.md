@@ -373,7 +373,8 @@ its App-document portal without stopping already accepted native work.
 Both log headers show fetch/push only for their configured source. The existing
 working-copy details and split Git footer select the working-copy source, retain
 saved-local status and native diff statistics, and use observed incoming/outgoing
-counts. Missing connections open the matching settings. Native remote settings
+counts. The Repository contribution MUST use the workspace status bar’s left
+section, including when native remotes are available. Missing connections open the matching settings. Native remote settings
 remain separate from storage, adoption and restore controls; unavailable forge
 accounts MUST NOT hide independent controls. Hosts without native remotes retain
 legacy compatibility. Providing native remotes disables renderer RepositorySync;

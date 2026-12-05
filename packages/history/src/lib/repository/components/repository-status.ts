@@ -192,7 +192,7 @@ export class RepositoryStatus {
       this.#remove = this.plugin.app.statusBar.registerItem({
         id: "repository-history:working-copy",
         sourcePlugin: this.plugin.id,
-        alignment: this.plugin.remotes ? "center" : "left",
+        alignment: "left",
         priority: 15,
         mount: (host) => {
           const component = mount(RepositoryWorkingCopyStatus, {

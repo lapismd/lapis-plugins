@@ -94,9 +94,11 @@ export const FooterAndLog: Story = {
     const footer = within(
       await canvas.findByRole("contentinfo", { name: "Workspace status" })
     );
-    await userEvent.click(
-      await footer.findByRole("button", { name: "Expand repository status" })
-    );
+    const toggle = await footer.findByRole("button", {
+      name: "Expand repository status",
+    });
+    await expect(toggle.closest('[data-ui-part="left"]')).not.toBeNull();
+    await userEvent.click(toggle);
     await expect(footer.getByText("Saved locally")).toBeVisible();
     await userEvent.click(
       footer.getByRole("button", { name: /Working copy details:/ })
