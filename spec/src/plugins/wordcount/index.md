@@ -1,5 +1,7 @@
 # Word Count Plugin
 
+The registry represents Word Count with light and dark transparent icons depicting text with tally marks and a clock.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

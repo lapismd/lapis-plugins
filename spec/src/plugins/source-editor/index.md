@@ -1,5 +1,7 @@
 # Source Editor Plugin
 
+The registry represents Source Editor with light and dark transparent icons depicting braces around an insertion caret.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

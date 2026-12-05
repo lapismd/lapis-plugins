@@ -1,5 +1,7 @@
 # Markdown Plugin
 
+The registry represents Markdown with light and dark transparent icons depicting fountain pen nib.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

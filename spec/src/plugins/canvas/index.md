@@ -1,5 +1,7 @@
 # Canvas Plugin
 
+The registry represents Canvas with light and dark transparent icons depicting connected note cards.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

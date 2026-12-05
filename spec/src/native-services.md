@@ -1,5 +1,7 @@
 # Native first-party plugin services
 
+The native plugin browser can display catalog icons using verified registry image references before a plugin is installed.
+
 The native host can verify declared skill files from a vault installation without executing its renderer or acquiring a plugin service grant.
 
 <!-- dependency-intake:framework-registry:start -->

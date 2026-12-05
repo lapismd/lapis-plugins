@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/history#readme",
   "appearance": {
     "icon": "history",
-    "accent": "#6366F1"
+    "accent": "#6366F1",
+    "logo": {
+      "alt": "Document history clock",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

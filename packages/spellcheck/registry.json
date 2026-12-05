@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/spellcheck#readme",
   "appearance": {
     "icon": "spell-check-2",
-    "accent": "#22C55E"
+    "accent": "#22C55E",
+    "logo": {
+      "alt": "Proofreading mark and check",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

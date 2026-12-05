@@ -74,7 +74,6 @@ try {
       owner: { name: "Lapis Notes", verified: true },
       latestVersion: manifest.version,
       highlights: metadata.highlights,
-      appearance: metadata.appearance,
       ...await stageRegistryAcceptanceMedia({ metadata, packageRoot, out, artifactOrigin, plugin, sourceCommit }),
       versions: {
         [manifest.version]: {

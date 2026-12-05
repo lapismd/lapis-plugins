@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/bookmarks#readme",
   "appearance": {
     "icon": "bookmark",
-    "accent": "#E11D48"
+    "accent": "#E11D48",
+    "logo": {
+      "alt": "Folder with a ribbon bookmark",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

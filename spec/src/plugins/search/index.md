@@ -1,5 +1,7 @@
 # Search Plugin
 
+The registry represents Search with light and dark transparent icons depicting magnifying glass over text.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

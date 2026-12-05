@@ -1,5 +1,7 @@
 # History Plugin
 
+The registry represents History with light and dark transparent icons depicting document history clock.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

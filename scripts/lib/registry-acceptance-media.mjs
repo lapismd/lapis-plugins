@@ -43,7 +43,24 @@ export async function stageRegistryAcceptanceMedia({
     }
     return { ...(source.id ? { id: source.id } : {}), alt: source.alt, images };
   }
+  const appearance = metadata.appearance;
+  const logo = appearance?.logo;
   return {
+    ...(appearance
+      ? {
+          appearance: {
+            ...appearance,
+            ...(logo
+              ? {
+                  logo: await item({
+                    alt: logo.alt,
+                    images: logo.images ?? { full: { path: logo.path } },
+                  }),
+                }
+              : {}),
+          },
+        }
+      : {}),
     media: Object.fromEntries(
       await Promise.all(
         Object.entries(metadata.media ?? {}).map(async ([role, source]) => [

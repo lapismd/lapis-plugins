@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/search#readme",
   "appearance": {
     "icon": "search",
-    "accent": "#F59E0B"
+    "accent": "#F59E0B",
+    "logo": {
+      "alt": "Magnifying glass over text",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

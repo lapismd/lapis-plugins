@@ -1,5 +1,7 @@
 # PDF Plugin
 
+The registry represents PDF with light and dark transparent icons depicting stack of fixed-layout pages.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

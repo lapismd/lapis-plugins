@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/csv#readme",
   "appearance": {
     "icon": "table-2",
-    "accent": "#06B6D4"
+    "accent": "#06B6D4",
+    "logo": {
+      "alt": "File with a spreadsheet grid and comma",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "releases": {},
   "media": {

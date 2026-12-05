@@ -14,7 +14,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/bases#readme",
   "appearance": {
     "icon": "table-2",
-    "accent": "#14B8A6"
+    "accent": "#14B8A6",
+    "logo": {
+      "alt": "Grouped note cards",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

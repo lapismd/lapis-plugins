@@ -1,5 +1,7 @@
 # Bookmarks Plugin
 
+The registry represents Bookmarks with light and dark transparent icons depicting folder with a ribbon bookmark.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

@@ -1,5 +1,7 @@
 # Transcripts Plugin
 
+The registry represents Transcripts with light and dark transparent icons depicting alternating speaker turns.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.
