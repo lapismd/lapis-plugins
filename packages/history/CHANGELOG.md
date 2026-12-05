@@ -1,5 +1,11 @@
 # History changelog
 
+## 0.5.2
+
+### Patch Changes
+
+- [#189](https://github.com/lapismd/lapis-plugins/pull/189) [`9bb729a`](https://github.com/lapismd/lapis-plugins/commit/9bb729a39050d9298627806f3c12532ea3ad8f21) Thanks [@stevejuma](https://github.com/stevejuma)! - Move Repository History status to the left section of the workspace status bar. Find remote connection fields and credential settings by their visible labels or descriptions, and jump to the matching field.
+
 ## 0.5.1
 
 ### Patch Changes
