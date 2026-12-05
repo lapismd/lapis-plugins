@@ -75,7 +75,17 @@ export const SettingsSearch: Story = {
     );
     const runtime = await settings(canvasElement);
     const search = canvas.getByRole("searchbox", { name: "Search settings" });
-    await userEvent.type(search, "saved credential");
+    await userEvent.type(search, "connections are independent");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open Remotes and credentials" })
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("heading", { name: "Remotes and credentials" })
+          .closest("[data-setting-id]")
+      ).toHaveClass("ui-workspace-settings__search-hit")
+    );
+    await userEvent.type(search, "manage accounts and access tokens");
     const backupResult = canvas.getByRole("button", {
       name: /Saved credential.*Vault backup/,
     });

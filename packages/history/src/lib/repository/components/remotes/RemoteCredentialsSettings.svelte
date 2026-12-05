@@ -9,7 +9,11 @@
   import KeyRound from "@lucide/svelte/icons/key-round";
   import BackupCard from "../backup/BackupCard.svelte";
   import BackupSelect from "../backup/BackupSelect.svelte";
-  import { REMOTE_CREDENTIALS_SETTING } from "./remote-settings-search.js";
+  import {
+    REMOTE_CREDENTIALS_SETTING,
+    remoteCredentialsDescription,
+    remoteCredentialStoreLocation,
+  } from "./remote-settings-search.js";
   import type {
     RemoteCredential,
     RemotesSettingsActions,
@@ -30,9 +34,7 @@
   let busy = $state(false);
   const locked = $derived(snapshot.storage !== "available");
   const location = $derived(
-    snapshot.host === "desktop"
-      ? "this computer’s OS credential store"
-      : "the server’s encrypted credential store",
+    remoteCredentialStoreLocation(snapshot.host),
   );
   onDestroy(() => {
     token = "";
@@ -81,7 +83,7 @@
   <BackupCard
     title="Credentials"
     Icon={KeyRound}
-    description={`Tokens are saved in ${location}. They are never included in vault backups.`}
+    description={remoteCredentialsDescription(snapshot.host)}
   >
     {#if locked}<p role="status" class="guidance">
         {snapshot.storage === "locked"

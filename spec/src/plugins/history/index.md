@@ -380,8 +380,8 @@ accounts MUST NOT hide independent controls. Hosts without native remotes retain
 legacy compatibility. Settings searches MUST index native remote connection fields
 under their owning target and reveal the matching field. Saved credential is
 indexed for connections that use a saved token or forge account. Search results
-MUST use setting labels and descriptions without indexing connection values or
-credential metadata.
+MUST match the same labels and help text shown in Settings without indexing
+connection values or credential metadata.
 
 Providing native remotes disables renderer RepositorySync;
 only the executing host schedules explicitly opted-in backup synchronization.
