@@ -10,6 +10,7 @@
   import BackupSelect from "../backup/BackupSelect.svelte";
   import RepositoryRemoteActions from "./RepositoryRemoteActions.svelte";
   import RemotePushReview from "./RemotePushReview.svelte";
+  import { remoteFieldId, usesSavedCredential } from "./remote-settings-search.js";
   import {
     remoteDisplayUrl,
     credentialMatchesRemote,
@@ -58,9 +59,7 @@
   const label = $derived(remoteTargetLabel(target.target));
   const busy = $derived(pending || Boolean(target.busy));
   const dirty = $derived(JSON.stringify(draft) !== JSON.stringify(target.connection));
-  const needsCredential = $derived(
-    draft.authentication === "token" || draft.authentication === "forge",
-  );
+  const needsCredential = $derived(usesSavedCredential(draft.authentication));
   const eligible = $derived(
     snapshot.credentials.filter(
       (credential) =>
@@ -119,6 +118,7 @@
     >
       <Field.Group class="connection-fields">
         <Field.Field
+          data-setting-id={remoteFieldId(target.target, "name")}
           ><Field.Label for={`${id}-name`}>Remote name</Field.Label><Input
             id={`${id}-name`}
             bind:value={draft.name}
@@ -128,6 +128,7 @@
           /></Field.Field
         >
         <Field.Field
+          data-setting-id={remoteFieldId(target.target, "branch")}
           ><Field.Label for={`${id}-branch`}>Remote branch</Field.Label><Input
             id={`${id}-branch`}
             bind:value={draft.branch}
@@ -136,7 +137,9 @@
             autocomplete="off"
           /></Field.Field
         >
-        <Field.Field class="wide"
+        <Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "url")}
           ><Field.Label for={`${id}-url`}>Remote URL</Field.Label><Input
             id={`${id}-url`}
             bind:value={draft.url}
@@ -150,8 +153,10 @@
             >HTTPS or SSH address. Keep passwords and tokens in credentials.</Field.Description
           ></Field.Field
         >
-        {#if target.target === "original"}<Field.Field class="wide"
-            ><Field.Label for={`${id}-bookmark`}>Local bookmark to publish</Field.Label
+        {#if target.target === "original"}<Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "bookmark")}
+          ><Field.Label for={`${id}-bookmark`}>Local bookmark to publish</Field.Label
             ><BackupSelect
               id={`${id}-bookmark`}
               bind:value={draft.bookmark}
@@ -162,7 +167,9 @@
               >Only the selected committed bookmark is published. Current file edits stay local.</Field.Description
             ></Field.Field
           >{/if}
-        <Field.Field class="wide"
+        <Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "authentication")}
           ><Field.Label for={`${id}-authentication`}>Authentication</Field.Label><BackupSelect
             id={`${id}-authentication`}
             bind:value={draft.authentication}
@@ -173,8 +180,10 @@
             }}
           /></Field.Field
         >
-        {#if needsCredential}<Field.Field class="wide"
-            ><Field.Label for={`${id}-credential`}>Saved credential</Field.Label><BackupSelect
+        {#if needsCredential}<Field.Field
+          class="wide"
+          data-setting-id={remoteFieldId(target.target, "credential")}
+          ><Field.Label for={`${id}-credential`}>Saved credential</Field.Label><BackupSelect
               id={`${id}-credential`}
               bind:value={draft.credential}
               disabled={busy || snapshot.storage !== "available"}

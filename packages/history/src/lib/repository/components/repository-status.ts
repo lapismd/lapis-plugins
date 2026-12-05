@@ -8,6 +8,7 @@ import RepositoryBackupStatus from "./RepositoryBackupStatus.svelte";
 import { RESTORE_NOTICE } from "./restore-controller.js";
 import { createBackupSettings } from "./backup/backup-settings.js";
 import RepositorySettingsPage from "./backup/RepositorySettingsPage.svelte";
+import { remoteSettingsSearchEntries } from "./remotes/remote-settings-search.js";
 import { updateRepositoryData } from "../controllers/plugin-data.js";
 import {
   AUTOMATIC_BACKUP_SETTING,
@@ -60,6 +61,8 @@ export class RepositoryStatus {
           this.#settings || this.plugin.remotes
             ? RepositorySettingsPage
             : undefined,
+        searchEntries: () =>
+          remoteSettingsSearchEntries(this.plugin.remotes?.state),
         fields: [
           ...(this.services.backup
             ? [

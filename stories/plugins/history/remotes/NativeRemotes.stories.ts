@@ -64,6 +64,32 @@ export const Desktop: Story = {
     ).toBeVisible();
   },
 };
+export const SettingsSearch: Story = {
+  args: { host: "desktop" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole(
+      "group",
+      { name: "JJ Log header" },
+      { timeout: 30_000 }
+    );
+    const runtime = await settings(canvasElement);
+    const search = canvas.getByRole("searchbox", { name: "Search settings" });
+    await userEvent.type(search, "saved credential");
+    const backupResult = canvas.getByRole("button", {
+      name: /Saved credential.*Vault backup/,
+    });
+    await userEvent.click(backupResult);
+    const backup = await canvas.findByRole("region", { name: "Vault backup" });
+    const row = within(backup)
+      .getByText("Saved credential", { exact: true })
+      .closest("[data-setting-id]");
+    await waitFor(() =>
+      expect(row).toHaveClass("ui-workspace-settings__search-hit")
+    );
+    await expect(runtime.commands).toEqual([]);
+  },
+};
 export const FooterAndLog: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

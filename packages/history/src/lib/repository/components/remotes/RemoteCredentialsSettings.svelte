@@ -9,6 +9,7 @@
   import KeyRound from "@lucide/svelte/icons/key-round";
   import BackupCard from "../backup/BackupCard.svelte";
   import BackupSelect from "../backup/BackupSelect.svelte";
+  import { REMOTE_CREDENTIALS_SETTING } from "./remote-settings-search.js";
   import type {
     RemoteCredential,
     RemotesSettingsActions,
@@ -72,7 +73,11 @@
   }
 </script>
 
-<section aria-label="Credentials" aria-busy={busy}>
+<section
+  aria-label="Credentials"
+  aria-busy={busy}
+  data-setting-id={REMOTE_CREDENTIALS_SETTING}
+>
   <BackupCard
     title="Credentials"
     Icon={KeyRound}

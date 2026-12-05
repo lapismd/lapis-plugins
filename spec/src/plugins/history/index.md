@@ -377,7 +377,13 @@ counts. The Repository contribution MUST use the workspace status bar’s left
 section, including when native remotes are available. Missing connections open the matching settings. Native remote settings
 remain separate from storage, adoption and restore controls; unavailable forge
 accounts MUST NOT hide independent controls. Hosts without native remotes retain
-legacy compatibility. Providing native remotes disables renderer RepositorySync;
+legacy compatibility. Settings searches MUST index native remote connection fields
+under their owning target and reveal the matching field. Saved credential is
+indexed for connections that use a saved token or forge account. Search results
+MUST use setting labels and descriptions without indexing connection values or
+credential metadata.
+
+Providing native remotes disables renderer RepositorySync;
 only the executing host schedules explicitly opted-in backup synchronization.
 
 History 0.5.0 has [verified npm, signed archive and live registry delivery](../../../records/2026-11-15-history-050-publication.md). Host registry intake and cold application acceptance remain separate gates under LN-HIST-021.
