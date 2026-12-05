@@ -877,3 +877,8 @@ Its image audit is separate from native service and platform acceptance.
 
 The tracked audit graph resolves the patched minimatch 11.0.10. Audit policy
 and the existing advisory decisions remain in force.
+
+Ordinary dependency-intake validation MUST require source-policy coverage for
+every external first-party dependency in each active lock importer. Internal
+repository-owned packages remain separate. Selected registry normalization
+MUST preserve metadata for other versions with the same package name.
