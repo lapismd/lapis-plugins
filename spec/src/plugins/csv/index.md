@@ -1,5 +1,7 @@
 # CSV Plugin
 
+The registry represents CSV with light and dark transparent icons depicting file with a spreadsheet grid and comma.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

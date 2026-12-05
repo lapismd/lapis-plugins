@@ -1,5 +1,7 @@
 # Spell Check Plugin
 
+The registry represents Spell Check with light and dark transparent icons depicting proofreading mark and check.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

@@ -51,13 +51,19 @@ test("Bases generated catalog retains every declared gallery view and verifiable
       detail.gallery.map((item) => item.id),
       ["table", "cards", "grouped-list", "kanban", "activity"],
     );
-    for (const item of [...Object.values(detail.media), ...detail.gallery]) {
+    const logo = detail.appearance.logo;
+    assert.equal(logo.alt, metadata.appearance.logo.alt);
+    assert.deepEqual(Object.keys(logo.images).sort(), ["dark", "light"]);
+    const galleryAndMedia = [...Object.values(detail.media), ...detail.gallery];
+    for (const item of galleryAndMedia) {
       assert.deepEqual(Object.keys(item.images).sort(), [
         "dark",
         "full",
         "light",
         "preview",
       ]);
+    }
+    for (const item of [logo, ...galleryAndMedia]) {
       for (const image of Object.values(item.images)) {
         const bytes = await readFile(
           path.join(out, new URL(image.url).pathname),

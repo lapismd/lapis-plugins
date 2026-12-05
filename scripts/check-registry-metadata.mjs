@@ -214,24 +214,52 @@ async function validateAppearance(directory, packageRoot, appearance) {
       `${directory}: appearance.accent must be a six-digit hex colour`,
     );
   }
-  if (appearance.logo !== undefined) {
+  const { logo } = appearance;
+  if (logo === undefined) return;
+  if (
+    !logo ||
+    typeof logo !== "object" ||
+    Array.isArray(logo) ||
+    Object.keys(logo).some((key) => !["alt", "path", "images"].includes(key)) ||
+    (logo.path === undefined && logo.images === undefined) ||
+    typeof logo.alt !== "string" ||
+    !logo.alt.trim() ||
+    logo.alt.length > 120
+  ) {
+    findings.push(
+      `${directory}: appearance.logo requires bounded alt text and a path or image variants`,
+    );
+    return;
+  }
+  const paths = logo.path === undefined ? [] : [logo.path];
+  if (logo.images !== undefined) {
     if (
-      !appearance.logo ||
-      typeof appearance.logo !== "object" ||
-      Array.isArray(appearance.logo) ||
-      Object.keys(appearance.logo).some(
-        (key) => !["path", "alt"].includes(key),
-      ) ||
-      typeof appearance.logo.alt !== "string" ||
-      !appearance.logo.alt.trim() ||
-      appearance.logo.alt.length > 120
+      !logo.images ||
+      typeof logo.images !== "object" ||
+      Array.isArray(logo.images) ||
+      !Object.keys(logo.images).length
     ) {
       findings.push(
-        `${directory}: appearance.logo must contain only a safe path and bounded alt text`,
+        `${directory}: appearance.logo.images must contain at least one variant`,
       );
       return;
     }
-    await validateImage(directory, packageRoot, appearance.logo.path, {
+    for (const [variant, reference] of Object.entries(logo.images)) {
+      if (
+        !["light", "dark", "preview", "full"].includes(variant) ||
+        !reference ||
+        typeof reference !== "object" ||
+        !Object.hasOwn(reference, "path") ||
+        Object.keys(reference).length !== 1
+      ) {
+        findings.push(`${directory}: invalid logo variant ${variant}`);
+        continue;
+      }
+      paths.push(reference.path);
+    }
+  }
+  for (const relativePath of paths) {
+    await validateImage(directory, packageRoot, relativePath, {
       label: "logo",
       maxBytes: maxLogoBytes,
       allowSvg: true,

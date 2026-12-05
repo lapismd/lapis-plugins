@@ -1,5 +1,7 @@
 # DOCX Plugin
 
+The registry represents DOCX with light and dark transparent icons depicting formatted document with an inset image.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

@@ -1,5 +1,7 @@
 # Graph Plugin
 
+The registry represents Graph with light and dark transparent icons depicting network of linked notes.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

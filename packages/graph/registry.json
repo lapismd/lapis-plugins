@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/graph#readme",
   "appearance": {
     "icon": "network",
-    "accent": "#8B5CF6"
+    "accent": "#8B5CF6",
+    "logo": {
+      "alt": "Network of linked notes",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

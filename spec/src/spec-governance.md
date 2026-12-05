@@ -1,5 +1,7 @@
 # Specification Governance
 
+Catalog acceptance verifies the size and digest of each staged logo variant against its image reference.
+
 When skill packaging changes metadata synchronization, update the release runtime binding and verify both the npm tarball and the signed archive.
 
 <!-- dependency-intake:framework-registry:start -->

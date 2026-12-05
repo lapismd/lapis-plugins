@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/pdf#readme",
   "appearance": {
     "icon": "file-text",
-    "accent": "#8B5CF6"
+    "accent": "#8B5CF6",
+    "logo": {
+      "alt": "Stack of fixed-layout pages",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "releases": {},
   "media": {

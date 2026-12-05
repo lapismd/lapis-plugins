@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/markdown#readme",
   "appearance": {
     "icon": "file-text",
-    "accent": "#2563EB"
+    "accent": "#2563EB",
+    "logo": {
+      "alt": "Fountain pen nib",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

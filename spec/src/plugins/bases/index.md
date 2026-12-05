@@ -1,5 +1,7 @@
 # Bases Plugin
 
+The registry represents Bases with light and dark transparent icons depicting grouped note cards.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

@@ -1,5 +1,7 @@
 # Slides Plugin
 
+The registry represents Slides with light and dark transparent icons depicting presentation screen on a tripod.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.

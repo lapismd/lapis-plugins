@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/markdown-lint#readme",
   "appearance": {
     "icon": "list-checks",
-    "accent": "#F97316"
+    "accent": "#F97316",
+    "logo": {
+      "alt": "Hash with a warning triangle",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {

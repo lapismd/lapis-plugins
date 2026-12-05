@@ -1,5 +1,7 @@
 # Markdown Lint Plugin
 
+The registry represents Markdown Lint with light and dark transparent icons depicting hash with a warning triangle.
+
 <!-- dependency-intake:framework-registry:start -->
 
 Current registry dependency coordinates; qualification remains separate.
