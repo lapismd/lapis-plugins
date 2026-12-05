@@ -78,6 +78,54 @@ for (const result of [...results].sort((left, right) =>
   console.log(result.log);
 }
 
+async function stageReadOperationBundle(packageRoot, runtimeDir, manifest) {
+  const provider = manifest.lapis?.contributes?.readOperationBundle;
+  if (!provider) return;
+  if (
+    provider.version !== 1 ||
+    !/^native\/[a-z][a-z0-9-]*\.json$/.test(provider.catalog) ||
+    !/^native\/[a-z][a-z0-9-]*\.mjs$/.test(provider.module)
+  )
+    throw new Error("Invalid read operation bundle metadata");
+  const output = path.join(runtimeDir, "native");
+  await mkdir(output, { recursive: true });
+  await copyFile(
+    path.join(packageRoot, "operation-catalog.json"),
+    path.join(runtimeDir, provider.catalog),
+  );
+  await viteBuild({
+    configFile: false,
+    publicDir: false,
+    build: {
+      target: "es2022",
+      outDir: output,
+      emptyOutDir: false,
+      lib: {
+        entry: path.join(packageRoot, "src/operation-provider.ts"),
+        formats: ["es"],
+        fileName: () => path.basename(provider.module),
+      },
+    },
+    plugins: [
+      {
+        name: "self-contained-read-operation-module",
+        generateBundle(_, bundle) {
+          const outputs = Object.values(bundle);
+          const chunk = outputs[0];
+          if (
+            outputs.length !== 1 ||
+            chunk.type !== "chunk" ||
+            chunk.imports.length ||
+            chunk.dynamicImports.length
+          ) {
+            throw new Error("Read operation bundle must be self-contained");
+          }
+        },
+      },
+    ],
+  });
+}
+
 async function buildPlugin(plugin) {
   const packageRoot = path.join(root, "packages", plugin.directory);
   const packageJson = JSON.parse(
@@ -116,6 +164,7 @@ async function buildPlugin(plugin) {
     path.join(runtimeDir, "manifest.json"),
   );
   await stagePackagedSkills(packageRoot, runtimeDir, manifest);
+  await stageReadOperationBundle(packageRoot, runtimeDir, manifest);
   const stylesPath = path.join(runtimeDir, "styles.css");
   if (!existsSync(stylesPath)) await writeFile(stylesPath, "");
 

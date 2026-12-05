@@ -49,7 +49,26 @@
           "name": "lapis-transcripts",
           "directory": "skills/lapis-transcripts"
         }
-      ]
+      ],
+      "operations": [
+        {
+          "id": "list",
+          "version": 1
+        },
+        {
+          "id": "read",
+          "version": 1
+        },
+        {
+          "id": "search",
+          "version": 1
+        }
+      ],
+      "readOperationBundle": {
+        "version": 1,
+        "catalog": "native/transcript-operations.json",
+        "module": "native/transcript-operations.mjs"
+      }
     }
   }
 }

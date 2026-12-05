@@ -1,0 +1,314 @@
+[
+  {
+    "source": "markdown_directory",
+    "descriptor": {
+      "plugin_id": "lapis-transcripts",
+      "id": "list",
+      "version": 1,
+      "description": "List saved transcripts in a directory",
+      "permission": "lapis-transcripts:read",
+      "effect": "read_only",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["paths"],
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "help": {
+        "command": ["lapis-transcripts", "list"],
+        "summary": "List saved transcripts",
+        "markdown": "Report qualifying Markdown transcripts in the selected directory.",
+        "examples": ["lapis lapis-transcripts list --directory \"Meetings\""],
+        "keywords": ["transcripts", "list"],
+        "arguments": [
+          {
+            "flag": "directory",
+            "field": "directory",
+            "description": "Vault-relative directory",
+            "required": false,
+            "json": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "text",
+    "descriptor": {
+      "plugin_id": "lapis-transcripts",
+      "id": "read",
+      "version": 1,
+      "description": "Read saved speaker turns",
+      "permission": "lapis-transcripts:read",
+      "effect": "read_only",
+      "input_schema": {
+        "type": "object",
+        "required": ["path"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "revision",
+          "qualified",
+          "timestamp_format",
+          "turns",
+          "next_offset"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "qualified": {
+            "type": "boolean"
+          },
+          "timestamp_format": {
+            "enum": ["hh:mm:ss", "mm:ss:cs"]
+          },
+          "turns": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "speaker",
+                "timestamp",
+                "seconds",
+                "body",
+                "header",
+                "bodyRange"
+              ]
+            }
+          },
+          "next_offset": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          }
+        }
+      },
+      "help": {
+        "command": ["lapis-transcripts", "read"],
+        "summary": "Read saved speaker turns",
+        "markdown": "Read saved Markdown and return speaker, original timestamp and UTF-16 source ranges. Use the selected vault and follow next_offset with the same filters.",
+        "examples": [
+          "lapis lapis-transcripts read --path \"Meeting.md\" --limit 10"
+        ],
+        "keywords": ["transcript", "speaker", "timestamp"],
+        "arguments": [
+          {
+            "flag": "path",
+            "field": "path",
+            "description": "Vault-relative Markdown transcript",
+            "required": true,
+            "json": false
+          },
+          {
+            "flag": "offset",
+            "field": "offset",
+            "description": "Turn offset from the previous result",
+            "required": false,
+            "json": true
+          },
+          {
+            "flag": "limit",
+            "field": "limit",
+            "description": "Maximum number of turns",
+            "required": false,
+            "json": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "text",
+    "descriptor": {
+      "plugin_id": "lapis-transcripts",
+      "id": "search",
+      "version": 1,
+      "description": "Search saved speaker turns by text, speaker or time",
+      "permission": "lapis-transcripts:read",
+      "effect": "read_only",
+      "input_schema": {
+        "type": "object",
+        "required": ["path"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "speaker": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "revision",
+          "qualified",
+          "timestamp_format",
+          "turns",
+          "next_offset"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "qualified": {
+            "type": "boolean"
+          },
+          "timestamp_format": {
+            "enum": ["hh:mm:ss", "mm:ss:cs"]
+          },
+          "turns": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "speaker",
+                "timestamp",
+                "seconds",
+                "body",
+                "header",
+                "bodyRange"
+              ]
+            }
+          },
+          "next_offset": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          }
+        }
+      },
+      "help": {
+        "command": ["lapis-transcripts", "search"],
+        "summary": "Search saved speaker turns by text, speaker or time",
+        "markdown": "Read saved Markdown and return speaker, original timestamp and UTF-16 source ranges. Use the selected vault and follow next_offset with the same filters.",
+        "examples": [
+          "lapis lapis-transcripts search --path \"Meeting.md\" --limit 10"
+        ],
+        "keywords": ["transcript", "speaker", "timestamp"],
+        "arguments": [
+          {
+            "flag": "path",
+            "field": "path",
+            "description": "Vault-relative Markdown transcript",
+            "required": true,
+            "json": false
+          },
+          {
+            "flag": "offset",
+            "field": "offset",
+            "description": "Turn offset from the previous result",
+            "required": false,
+            "json": true
+          },
+          {
+            "flag": "limit",
+            "field": "limit",
+            "description": "Maximum number of turns",
+            "required": false,
+            "json": true
+          },
+          {
+            "flag": "speaker",
+            "field": "speaker",
+            "description": "Match a speaker name without regard to case",
+            "required": false,
+            "json": false
+          },
+          {
+            "flag": "query",
+            "field": "query",
+            "description": "Match text without regard to case",
+            "required": false,
+            "json": false
+          },
+          {
+            "flag": "start-seconds",
+            "field": "start_seconds",
+            "description": "Earliest turn in seconds",
+            "required": false,
+            "json": true
+          },
+          {
+            "flag": "end-seconds",
+            "field": "end_seconds",
+            "description": "Latest turn in seconds",
+            "required": false,
+            "json": true
+          }
+        ]
+      }
+    }
+  }
+]
