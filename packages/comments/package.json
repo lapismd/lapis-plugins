@@ -47,7 +47,7 @@
     "@lucide/svelte": "^0.523.0"
   },
   "peerDependencies": {
-    "@lapis-notes/api": "^0.1.2",
+    "@lapis-notes/api": "^0.2.0 || ^0.4.0 || ^0.6.0",
     "@lapis-notes/markdown": "^0.1.6",
     "svelte": "^5.0.0"
   },
