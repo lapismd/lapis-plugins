@@ -85,6 +85,8 @@ changes no native service, host authority, manifest range or release artifact;
 the frozen root graph remains the only graph admitted by native and browser
 qualification (LP-SPEC-024).
 
+The Comments package joins the canonical dependency intake as an active first-party importer; reviewed historical replays continue to admit the manifest list that preceded it.
+
 Bases consumes the released Core 0.12.3 repeated-embed accessibility repair through normal npm ranges. The root validation graph and Bases resolve the repaired Core package with their compatible UI peers; this browser renderer intake changes no native service revision or installation authority.
 
 Dependency update PRs from the trusted LapisMD App, Dependabot or Renovate MAY skip specification checks using the PR author rather than the rerun actor. Functional checks remain required. The shared `lapismd/dependency-automation` coordinator proposes published first-party npm updates with Changeset release intent where required; it does not merge, publish, sign or deploy. This CI policy changes no runtime or public contract in this chapter.
