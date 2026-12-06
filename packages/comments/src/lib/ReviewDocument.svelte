@@ -84,7 +84,6 @@
   });
   const renderedMarkdown = $derived<TranscriptProps["markdown"]>({
     sourcePath: filePath,
-    fileAdapter,
   });
 
   async function refresh(): Promise<void> {
