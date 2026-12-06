@@ -132,8 +132,13 @@ const rendererSharedDependencies = new Map(
     ],
     comments: [
       "svelte",
+      "svelte/attachments",
+      "svelte/events",
       "svelte/internal/client",
       "svelte/internal/disclose-version",
+      "svelte/internal/flags/legacy",
+      "svelte/reactivity",
+      "svelte/store",
     ],
     transcripts: [
       "svelte",
@@ -387,7 +392,18 @@ const editorSharedDependencies = new Map(
       "@lezer/highlight",
       "@lezer/lr",
     ],
-    comments: [],
+    comments: [
+      "@codemirror/autocomplete",
+      "@codemirror/commands",
+      "@codemirror/language",
+      "@codemirror/lint",
+      "@codemirror/search",
+      "@codemirror/state",
+      "@codemirror/view",
+      "@lezer/common",
+      "@lezer/highlight",
+      "@lezer/lr",
+    ],
     transcripts: [
       "@codemirror/autocomplete",
       "@codemirror/commands",
