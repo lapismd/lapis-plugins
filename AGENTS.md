@@ -79,6 +79,7 @@ specifications.
 
 ## Version control
 
-Use Jujutsu for status, diffs, commits, bookmarks, and pushes. Preserve
-unrelated work. Commit each verified slice and push the `main` bookmark to the
-GitHub remote.
+Use Jujutsu (`jj`) for status, diffs, commits, bookmarks, and pushes. Preserve
+unrelated work. Isolate parallel or agent work in `jj workspace add`, never
+`git worktree add` or raw Git commits. Commit each verified slice and push the
+`main` bookmark to the GitHub remote.

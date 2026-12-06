@@ -313,7 +313,7 @@ The Sync Settings layout regression is qualified against released Design Core
 | LP-SPEC-004 | Plugin behavior and plugin-owned Storybook verification MUST live in this repository. Framework profiles, installation UI, host persistence, Safe Mode, Workspace Trust, and signature policy MUST remain owned by Lapis Notes. |
 | LP-SPEC-005 | File Explorer MUST remain framework-owned in `lapis-notes`; this repository MUST NOT publish or specify it as one of the extracted plugins.                                                                                     |
 | LP-SPEC-006 | The repository MUST use one root Storybook that discovers package-owned stories and applies one addon, theme, accessibility, visual-validation, and dependency-optimization policy. It MUST NOT create a Storybook per package. |
-| LP-SPEC-007 | Tracked agent guidance MUST require explicit or context-owned App access, reject `globalThis.app`, preserve unrelated work, and commit verified slices with Jujutsu.                                                            |
+| LP-SPEC-007 | Tracked agent guidance MUST require explicit or context-owned App access, reject `globalThis.app`, preserve unrelated work, isolate parallel work in `jj workspace add` rather than Git worktrees, and commit verified slices with Jujutsu.                                                            |
 
 The specification-first map assigns each `packages/<name>` tree to its matching
 `spec/src/plugins/<name>` chapter. Markdown panel and story changes additionally
