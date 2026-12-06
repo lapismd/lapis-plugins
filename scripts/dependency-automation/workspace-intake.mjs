@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual as equal } from "node:util";
@@ -40,7 +41,7 @@ export function intakeFacts(policy, files) {
     "@lapismd/spec-validator",
     "@lapismd/storybook-addon-visual-delta",
   ]);
-  assert.deepEqual(policy.manifests, [
+  const reviewedManifests = [
     "package.json",
     "packages/bases/package.json",
     "packages/bookmarks/package.json",
@@ -59,7 +60,17 @@ export function intakeFacts(policy, files) {
     "packages/spellcheck/package.json",
     "packages/transcripts/package.json",
     "packages/wordcount/package.json",
-  ]);
+  ];
+  // Reviewed historical sources replayed by the transition tests predate the
+  // Comments package; admit exactly that one earlier reviewed list.
+  const priorManifests = reviewedManifests.filter(
+    (path) => path !== "packages/comments/package.json",
+  );
+  assert.ok(
+    isDeepStrictEqual(policy.manifests, reviewedManifests) ||
+      isDeepStrictEqual(policy.manifests, priorManifests),
+    "unreviewed intake manifest list",
+  );
   assert.deepEqual(policy.chapters, ["spec/src/dependency-intake.md"]);
   assert.deepEqual(Object.keys(policy).sort(), [
     "chapters",
