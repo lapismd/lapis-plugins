@@ -34,6 +34,8 @@ Current registry dependency coordinates; qualification remains separate.
 | `packages/canvas/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.9` | `0.13.9` |
 | `packages/canvas/package.json` (dependencies) | `@lapismd/mira` | `~0.2.0` | `0.2.0` |
 | `packages/canvas/package.json` (peerDependencies) | `@lapis-notes/api` | `^0.2.4 \|\| ^0.4.0 \|\| ^0.6.0` | Peer support |
+| `packages/comments/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.9` | `0.13.9` |
+| `packages/comments/package.json` (peerDependencies) | `@lapis-notes/api` | `^0.2.0 \|\| ^0.4.0 \|\| ^0.6.0` | Peer support |
 | `packages/csv/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.9` | `0.13.9` |
 | `packages/csv/package.json` (peerDependencies) | `@lapis-notes/api` | `^0.2.0 \|\| ^0.4.0 \|\| ^0.6.0` | Peer support |
 | `packages/csv/package.json` (peerDependencies) | `@lapis-notes/ui` | `^0.1.4 \|\| ^0.2.0` | Peer support |
@@ -64,6 +66,6 @@ Current registry dependency coordinates; qualification remains separate.
 | `packages/transcripts/package.json` (peerDependencies) | `@lapis-notes/api` | `^0.2.0 \|\| ^0.4.0 \|\| ^0.6.0` | Peer support |
 | `packages/wordcount/package.json` (peerDependencies) | `@lapis-notes/api` | `^0.2.0 \|\| ^0.4.0 \|\| ^0.6.0` | Peer support |
 
-Manifest, peer and integrity facts SHA256: `b5cb99cef4f980fabc2e0db8d8f025ca93ebcb6a70869f76b3701943df7173b9`.
+Manifest, peer and integrity facts SHA256: `86237e9e356caf1bc44c8318c9ef6530bf6af6d5e5dde199e61c8ab055c3a20b`.
 
 <!-- dependency-intake:framework-registry:end -->
