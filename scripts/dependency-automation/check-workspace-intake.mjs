@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import { sourceIntakeReader } from "./source-intake-reader.mjs";
 import { intakeFacts, verifyIntake } from "./workspace-intake.mjs";
 import { verifyCompleteRegistryCoverage } from "./workspace-coverage.mjs";
+import { withAddedImporters } from "./added-importers.mjs";
 
 export function checkWorkspaceIntake(
   root = process.cwd(),
@@ -23,8 +24,24 @@ export function checkWorkspaceIntake(
   const inputs = ["pnpm-workspace.yaml", "pnpm-lock.yaml", ...policy.manifests],
     documents = Object.fromEntries(policy.chapters.map((p) => [p, read(p)]));
   const previous = sourceReader(root);
-  const before = Object.fromEntries(inputs.map((p) => [p, previous(p)])),
+  const missing = new Set(),
     files = Object.fromEntries(inputs.map((p) => [p, read(p)]));
+  const before = withAddedImporters({
+    policy,
+    current: files,
+    missing,
+    before: Object.fromEntries(
+      inputs.map((p) => {
+        try {
+          return [p, previous(p)];
+        } catch (error) {
+          if (!policy.manifests.includes(p)) throw error;
+          missing.add(p);
+          return [p, undefined];
+        }
+      }),
+    ),
+  });
   const changedFiles = previous.changedFiles();
   let basePolicyBytes, baseDocuments;
   if (
