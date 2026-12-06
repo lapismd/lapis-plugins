@@ -211,8 +211,14 @@
   }
   .comments-sidebar-body :global(.ui-transcript-document) {
     padding-block-start: 0.5rem;
-    padding-inline: 0.75rem 2.25rem;
+    padding-inline: 0.5rem 2.25rem;
     padding-block-end: 0.75rem;
+  }
+  .comments-sidebar-body :global(.ui-transcript-message) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comments-sidebar-body :global(.ui-transcript-message [data-ui-part="avatar"]) {
+    display: none;
   }
   .comments-sidebar-open {
     border: 0;
