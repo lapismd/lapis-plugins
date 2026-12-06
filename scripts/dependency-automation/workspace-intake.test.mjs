@@ -29,6 +29,7 @@ const policyBytes = JSON.stringify({
     "packages/bases/package.json",
     "packages/bookmarks/package.json",
     "packages/canvas/package.json",
+    "packages/comments/package.json",
     "packages/csv/package.json",
     "packages/docx/package.json",
     "packages/graph/package.json",
