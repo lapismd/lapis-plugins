@@ -1,0 +1,15 @@
+{
+  "$schema": "https://registry.lapis.md/schemas/plugin-source.schema.json",
+  "schemaVersion": 2,
+  "categories": ["writing"],
+  "highlights": [
+    "Review any Markdown note with threaded comments.",
+    "Keep comments outside the note in a sidecar file.",
+    "Comments follow their text when the note changes."
+  ],
+  "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/comments#readme",
+  "appearance": {
+    "icon": "file-text",
+    "accent": "#06B6D4"
+  }
+}

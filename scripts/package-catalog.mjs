@@ -66,6 +66,11 @@ const allPluginPackages = [
     pluginId: "spellcheck",
   },
   {
+    directory: "comments",
+    packageName: "@lapis-notes/comments",
+    pluginId: "lapis-comments",
+  },
+  {
     directory: "transcripts",
     packageName: "@lapis-notes/transcripts",
     pluginId: "lapis-transcripts",

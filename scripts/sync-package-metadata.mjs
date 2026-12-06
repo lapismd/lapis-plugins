@@ -130,6 +130,11 @@ const rendererSharedDependencies = new Map(
       "svelte/internal/disclose-version",
       "svelte/reactivity",
     ],
+    comments: [
+      "svelte",
+      "svelte/internal/client",
+      "svelte/internal/disclose-version",
+    ],
     transcripts: [
       "svelte",
       "svelte/attachments",
@@ -162,6 +167,7 @@ const descriptions = new Map([
   ["canvas", "JSON Canvas file view and note embed for Lapis applications"],
   ["docx", "Word document file view and note embed for Lapis applications"],
   ["csv", "CSV and TSV table view and note embed for Lapis applications"],
+  ["comments", "Review mode with threaded comments for any Markdown note"],
   ["transcripts", "Speaker-separated reading view for Markdown transcripts"],
   ["spellcheck", "Harper grammar and spelling diagnostics for open notes"],
   ["wordcount", "Status bar word, character, and reading-time counts"],
@@ -262,6 +268,7 @@ const sharedDependencies = new Map([
       "@lapis-notes/api/workspace-host",
     ],
   ],
+  ["comments", ["@lapis-notes/api"]],
   ["transcripts", ["@lapis-notes/api"]],
   [
     "source-editor",
@@ -380,6 +387,7 @@ const editorSharedDependencies = new Map(
       "@lezer/highlight",
       "@lezer/lr",
     ],
+    comments: [],
     transcripts: [
       "@codemirror/autocomplete",
       "@codemirror/commands",

@@ -37,6 +37,7 @@ const preview: Preview = {
             "Search",
             "Slides",
             "Transcripts",
+            "Comments",
             "Bookmarks",
             "Graph",
             "History",

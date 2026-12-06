@@ -56,6 +56,8 @@ const packageAliases = [
     "packages/slides/src/lib/views/slides/slides.css",
   ],
   ["@lapis-notes/slides", "packages/slides/src/lib/index.ts"],
+  ["@lapis-notes/comments/styles.css", "packages/comments/src/styles.css"],
+  ["@lapis-notes/comments", "packages/comments/src/index.ts"],
   [
     "@lapis-notes/transcripts/styles.css",
     "packages/transcripts/src/styles.css",
