@@ -14,7 +14,17 @@
   import "@lapismd/mira/themes/obsidian.css";
   import "@lapismd/mira-editor/styles.css";
 
-  let { start = "markdown" }: { start?: "markdown" | "review" } = $props();
+  let {
+    start = "markdown",
+    explorer = true,
+    focusThread,
+  }: {
+    start?: "markdown" | "review";
+    /** Open the file explorer in the left dock; registry captures keep it closed. */
+    explorer?: boolean;
+    /** Open the review scrolled to this thread. */
+    focusThread?: string;
+  } = $props();
 
   const OPEN_EXPLORER_COMMAND = "lapis-file-explorer:open-explorer";
 
@@ -35,6 +45,7 @@
     let cancelled = false;
     const runtimePromise = bootPanelDemo("bookmarks", "middle-top-tabs", {
       diagnostics: "none",
+      hideLeftSidebar: !explorer,
       plugins: [
         {
           plugin: CommentsPlugin,
@@ -65,16 +76,21 @@
       if (start === "review") {
         await mainLeaf.setViewState({
           type: COMMENTS_REVIEW_VIEW,
-          state: { file: sampleNotePath },
+          state: {
+            file: sampleNotePath,
+            ...(focusThread ? { focusThread } : {}),
+          },
         });
       } else {
         await mainLeaf.openFile(note);
       }
       runtime.app.workspace.setActiveLeaf(mainLeaf, { focus: false });
-      await runtime.app.commands.executeCommand(OPEN_EXPLORER_COMMAND);
-      const explorer = await waitForExplorer(runtime.app);
-      if (explorer.view instanceof FileExplorerView) {
-        explorer.view.revealPath(sampleNotePath);
+      if (explorer) {
+        await runtime.app.commands.executeCommand(OPEN_EXPLORER_COMMAND);
+        const explorerLeaf = await waitForExplorer(runtime.app);
+        if (explorerLeaf.view instanceof FileExplorerView) {
+          explorerLeaf.view.revealPath(sampleNotePath);
+        }
       }
       await runtime.app.commands.executeCommand("lapis-comments:open-comments");
       runtime.app.workspace.setActiveLeaf(mainLeaf, { focus: false });

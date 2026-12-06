@@ -242,11 +242,32 @@
     focusedThread = target;
     if (filter !== "all") filter = "all";
     void tick().then(() => {
-      const node = root?.querySelector<HTMLElement>(
-        `[data-thread-id="${CSS.escape(target)}"]`,
-      );
-      node?.scrollIntoView({ block: "center" });
-      node?.setAttribute("data-focused", "true");
+      const reveal = () => {
+        const node = root?.querySelector<HTMLElement>(
+          `[data-thread-id="${CSS.escape(target)}"]`,
+        );
+        node?.scrollIntoView({ block: "center" });
+        node?.setAttribute("data-focused", "true");
+      };
+      reveal();
+      // The transcript keeps settling to the end and rebuilds comment widgets
+      // while blocks render, so hold the position until the layout is stable
+      // or the reader scrolls.
+      let held = true;
+      const release = () => {
+        held = false;
+      };
+      root?.addEventListener("wheel", release, { once: true });
+      root?.addEventListener("pointerdown", release, { once: true });
+      let elapsed = 0;
+      const timer = setInterval(() => {
+        elapsed += 150;
+        if (!held || elapsed > 4000 || focusedThread !== target || !root) {
+          clearInterval(timer);
+          return;
+        }
+        reveal();
+      }, 150);
     });
   });
 
@@ -473,10 +494,12 @@
     width: 0.875rem;
     height: 0.875rem;
   }
-  .comments-review :global([data-thread-id][data-focused="true"]) {
-    outline: 2px solid var(--ring, var(--primary));
-    outline-offset: 2px;
-    border-radius: var(--radius);
+  /* Ring inside the card: an outline on the area is clipped by the editor. */
+  .comments-review
+    :global(
+      [data-thread-id][data-focused="true"] .ui-transcript-comment-surface
+    ) {
+    box-shadow: inset 0 0 0 2px var(--ring, var(--primary));
   }
   .comments-review-icon.comments-review-send {
     border-radius: 50%;

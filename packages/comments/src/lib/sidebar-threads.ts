@@ -20,6 +20,8 @@ export interface SidebarThread {
   lineLabel: string;
   resolved: boolean;
   orphaned: boolean;
+  /** The note block the excerpt was cut from; absent when the text is gone. */
+  source?: { blockId: string; revision: string; start: number };
   item: TranscriptItem;
   thread: TranscriptCommentThread;
 }
@@ -42,7 +44,7 @@ export function sidebarThreads(
     const source = review.orphaned ? undefined : blocks.get(anchor.blockId);
     const excerpt = source
       ? windowAround(source.text, anchor.from, anchor.to)
-      : { text: anchor.quote, from: 0, to: anchor.quote.length };
+      : { text: anchor.quote, from: 0, to: anchor.quote.length, start: 0 };
     const blockId = `s-${summary.threadId}`;
     const revision = blockRevision(excerpt.text);
     const itemId = `i-${blockId}`;
@@ -52,6 +54,15 @@ export function sidebarThreads(
       lineLabel: lineLabel(summary),
       resolved: summary.resolved,
       orphaned: summary.orphaned,
+      ...(source
+        ? {
+            source: {
+              blockId: source.id,
+              revision: source.revision,
+              start: excerpt.start,
+            },
+          }
+        : {}),
       item: {
         id: itemId,
         kind: "message",
@@ -65,7 +76,7 @@ export function sidebarThreads(
               ? `${lineLabel(summary).toLowerCase()}`
               : "removed text",
             text: excerpt.text,
-            commentable: false,
+            commentable: Boolean(source),
           },
         ],
       },
@@ -88,11 +99,16 @@ function windowAround(
   text: string,
   from: number,
   to: number
-): { text: string; from: number; to: number } {
+): { text: string; from: number; to: number; start: number } {
   const lineStart = text.lastIndexOf("\n", from - 1) + 1;
   const nextBreak = text.indexOf("\n", to);
   const lineEnd = nextBreak === -1 ? text.length : nextBreak;
   const start = Math.max(lineStart, from - CONTEXT);
   const end = Math.min(lineEnd, to + CONTEXT);
-  return { text: text.slice(start, end), from: from - start, to: to - start };
+  return {
+    text: text.slice(start, end),
+    from: from - start,
+    to: to - start,
+    start,
+  };
 }

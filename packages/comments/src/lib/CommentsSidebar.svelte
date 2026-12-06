@@ -4,8 +4,16 @@
   import type { TranscriptItem } from "@lapismd/design-core/chat";
   import { createLapisMiraFileAdapter } from "@lapis-notes/markdown";
   import CircleCheckIcon from "@lucide/svelte/icons/circle-check";
+  import SendIcon from "@lucide/svelte/icons/send";
+  import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import type { CommentStore } from "./comment-store";
   import ReviewTranscript from "./ReviewTranscript.svelte";
+  import type {
+    TranscriptSubmission,
+    TranscriptSubmissionResult,
+  } from "@lapismd/design-core/chat";
+  import { applySubmission, projectReview } from "./review-model";
+  import { remapSidebarSubmission } from "./sidebar-submission";
   import { sidebarThreads, type SidebarThread } from "./sidebar-threads";
 
   let {
@@ -21,6 +29,12 @@
 
   let filePath = $state<string | null>(null);
   let entries = $state<SidebarThread[]>([]);
+  let source = "";
+  let sendState = $state<{
+    visible: boolean;
+    enabled: boolean;
+    send: () => Promise<boolean> | false | undefined;
+  }>({ visible: false, enabled: false, send: () => undefined });
   let loading = $state(false);
   let generation = 0;
 
@@ -30,14 +44,45 @@
   const byItem = $derived(new Map(entries.map((e) => [e.itemId, e])));
   const signature = $derived(JSON.stringify(entries.map((e) => [e.threadId, e.item.blocks[0]!.revision, e.thread.comments.map((c) => [c.id, c.text, c.version])])));
 
-  /** A click anywhere on a thread's excerpt or cards opens the full review. */
+  /** A plain click on a thread's excerpt opens the full review. */
   function openFromClick(event: MouseEvent): void {
     if (!filePath || !(event.target instanceof Element)) return;
+    if (!event.target.closest(".ui-transcript-text-block")) return;
+    if (event.target.closest("[data-chat-comment-area], button, input, textarea")) {
+      return;
+    }
+    if (!window.getSelection()?.isCollapsed) return;
     const item = event.target.closest<HTMLElement>("[data-chat-item]");
     const entry = item?.dataset["chatItem"]
       ? byItem.get(item.dataset["chatItem"])
       : undefined;
     if (entry) void openThread(filePath, entry.threadId);
+  }
+
+  /** Replies, acknowledgements and new comments are written to the note's sidecar. */
+  async function persist(
+    snapshot: TranscriptSubmission,
+  ): Promise<TranscriptSubmissionResult> {
+    const path = filePath;
+    if (!path || !app.vault.getFileByPath(path)) {
+      return { publication: "refused", error: "The note is no longer available." };
+    }
+    const versions: Record<string, string> = {};
+    try {
+      await store.update(path, (current) => {
+        const remapped = remapSidebarSubmission(snapshot, entries, current);
+        const { blocks } = projectReview(source, current);
+        const result = applySubmission(current, remapped, blocks);
+        Object.assign(versions, result.versions);
+        return result.comments;
+      });
+    } catch (error) {
+      return {
+        publication: "refused",
+        error: error instanceof Error ? error.message : "Could not save comments.",
+      };
+    }
+    return { publication: "published", commentVersions: versions };
   }
 
   function isMarkdownPath(path: string | undefined): path is string {
@@ -76,12 +121,13 @@
       loading = false;
       return;
     }
-    const [source, stored] = await Promise.all([
+    const [text, stored] = await Promise.all([
       app.vault.read(file),
       store.load(path),
     ]);
     if (current !== generation) return;
-    entries = sidebarThreads(source, stored);
+    source = text;
+    entries = sidebarThreads(text, stored);
     loading = false;
   }
 
@@ -128,12 +174,28 @@
           {markdown}
           label="Comments"
           logLabel="Comment threads"
-          readonly
           scrollButton={false}
+          onSend={persist}
+          bind:commentSend={sendState}
           {metadataSupplement}
         />
       {/key}
     </div>
+    {#if sendState.visible}
+      <footer class="comments-sidebar-footer">
+        <button
+          type="button"
+          class="comments-sidebar-send"
+          aria-label="Send comments"
+          title="Send comments (⌘ / Ctrl + Enter)"
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+          disabled={!sendState.enabled}
+          onclick={() => void sendState.send()}
+        >
+          <SendIcon aria-hidden="true" /> Send
+        </button>
+      </footer>
+    {/if}
   {/if}
 </div>
 
@@ -149,6 +211,7 @@
         void openThread(filePath!, entry.threadId);
       }}
     >
+      {#if entry.orphaned}<TriangleAlertIcon aria-hidden="true" />{/if}
       {entry.lineLabel}
     </button>
     {#if entry.resolved}
@@ -211,7 +274,7 @@
   }
   .comments-sidebar-body :global(.ui-transcript-document) {
     padding-block-start: 0.5rem;
-    padding-inline: 0.5rem 2.25rem;
+    padding-inline: 0.75rem 2.25rem;
     padding-block-end: 0.75rem;
   }
   .comments-sidebar-body
@@ -226,7 +289,41 @@
     :global(.ui-transcript-message [data-ui-part="content"]) {
     grid-column: 1;
   }
+  .comments-sidebar-body :global([data-ui-part="footer"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .comments-sidebar-footer {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    padding: 0.375rem 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .comments-sidebar-send {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 0;
+    border-radius: var(--ui-workspace-radius-small, 0.25rem);
+    padding: 0 0.625rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+  }
+  .comments-sidebar-send:disabled {
+    opacity: 0.45;
+  }
+  .comments-sidebar-send :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
   .comments-sidebar-open {
+    display: inline-flex;
+    align-items: center;
     border: 0;
     border-radius: var(--ui-workspace-radius-small, 0.25rem);
     padding: 0 0.375rem;
@@ -235,6 +332,14 @@
     font: inherit;
     font-size: 0.75rem;
     line-height: 1.25rem;
+  }
+  .comments-sidebar-open {
+    gap: 0.25rem;
+  }
+  .comments-sidebar-open :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
   }
   .comments-sidebar-open:hover,
   .comments-sidebar-open:focus-visible {
