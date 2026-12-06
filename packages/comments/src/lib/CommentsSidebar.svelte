@@ -173,10 +173,10 @@
   .comments-sidebar-header {
     box-sizing: border-box;
     display: flex;
-    flex: 0 0 var(--ui-workspace-sidebar-header-height, 2rem);
+    flex: 0 0 var(--ui-workspace-tab-height, 2.5rem);
     align-items: center;
     gap: 0.5rem;
-    height: var(--ui-workspace-sidebar-header-height, 2rem);
+    height: var(--ui-workspace-tab-height, 2.5rem);
     padding-inline: 0.75rem;
     border-block-end: 1px solid var(--ui-workspace-border, var(--border));
   }
