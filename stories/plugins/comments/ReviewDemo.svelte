@@ -76,6 +76,7 @@
       if (explorer.view instanceof FileExplorerView) {
         explorer.view.revealPath(sampleNotePath);
       }
+      await runtime.app.commands.executeCommand("lapis-comments:open-comments");
       runtime.app.workspace.setActiveLeaf(mainLeaf, { focus: false });
       return runtime;
     });

@@ -16,7 +16,7 @@ function submission(
   threadId: string,
   commentId: string,
   text: string,
-  extra: Partial<TranscriptSubmission["comments"][number]> = {},
+  extra: Partial<TranscriptSubmission["comments"][number]> = {}
 ): TranscriptSubmission {
   return {
     id: `s-${commentId}`,
@@ -52,7 +52,7 @@ describe("review model", () => {
       [],
       submission(block.id, block.revision, "t1", "c1", "first"),
       base.blocks,
-      10,
+      10
     );
     expect(first.versions).toEqual({ c1: "1" });
     expect(first.comments[0]).toMatchObject({
@@ -64,7 +64,7 @@ describe("review model", () => {
       first.comments,
       submission(block.id, block.revision, "t1", "c2", "reply"),
       base.blocks,
-      20,
+      20
     );
     expect(reply.comments[1]!.parentId).toBe("c1");
     const edit = applySubmission(
@@ -73,7 +73,7 @@ describe("review model", () => {
         editOf: { commentId: "c1", messageId: "m", version: "1" },
       }),
       base.blocks,
-      30,
+      30
     );
     expect(edit.comments.find((item) => item.id === "c1")).toBeUndefined();
     expect(edit.comments.find((item) => item.id === "c1b")).toMatchObject({
@@ -91,11 +91,11 @@ describe("review model", () => {
     const saved = applySubmission(
       [],
       submission(block.id, block.revision, "t1", "c1", "x"),
-      base.blocks,
+      base.blocks
     ).comments;
     const moved = projectReview(
       note.replace("The quick", "Suddenly the quick"),
-      saved,
+      saved
     );
     expect(moved.changed).toBe(true);
     expect(moved.comments[0]!.quote).toBe("quick brown");
@@ -112,7 +112,7 @@ describe("review model", () => {
     const saved = applySubmission(
       [],
       submission(block.id, block.revision, "t1", "c1", "x"),
-      base.blocks,
+      base.blocks
     ).comments as StoredComment[];
     expect(projectReview(note, saved).changed).toBe(false);
   });

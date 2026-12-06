@@ -6,6 +6,8 @@ const harness = vi.hoisted(() => ({
   menuHandler: null as null | ((context: unknown) => void),
   viewRegistration: null as null | unknown[],
   events: {} as Record<string, (...args: never[]) => void>,
+  workspaceEvents: [] as string[],
+  sidebar: null as null | unknown[],
 }));
 
 vi.mock("./views/review-view", () => ({
@@ -13,10 +15,21 @@ vi.mock("./views/review-view", () => ({
   CommentsReviewView: class CommentsReviewView {},
 }));
 
+vi.mock("./views/sidebar-view", () => ({
+  COMMENTS_SIDEBAR_VIEW: "lapis-comments-sidebar",
+  CommentsSidebarView: class CommentsSidebarView {},
+}));
+
 vi.mock("./ReviewDocument.svelte", () => ({ default: class {} }));
 
 vi.mock("@lapis-notes/api", () => {
-  class FileView {
+  class ItemView {
+    actions: Array<{ icon: string; title: string; callback: () => void }> = [];
+    addAction(icon: string, title: string, callback: () => void) {
+      this.actions.push({ icon, title, callback });
+    }
+  }
+  class FileView extends ItemView {
     file: { path: string; extension: string } | null = null;
     type = "markdown";
     state: Record<string, unknown> = {};
@@ -39,6 +52,9 @@ vi.mock("@lapis-notes/api", () => {
       harness.menuHandler = handler;
     }
     registerEvent() {}
+    registerSidebarView(...args: unknown[]) {
+      harness.sidebar = args;
+    }
     addCommand(command: typeof harness.command) {
       harness.command = command;
     }
@@ -48,7 +64,7 @@ vi.mock("@lapis-notes/api", () => {
       harness.notices.push(message);
     }
   }
-  return { FileView, Notice, Plugin };
+  return { FileView, ItemView, Notice, Plugin };
 });
 
 import { FileView } from "@lapis-notes/api";
@@ -59,7 +75,20 @@ function createApp() {
     harness.events[name] = handler;
     return { name };
   });
-  const workspace = { activeLeaf: null as unknown, requestSaveLayout: vi.fn() };
+  const leaves: unknown[] = [];
+  const workspace = {
+    activeLeaf: null as unknown,
+    requestSaveLayout: vi.fn(),
+    on: vi.fn((name: string) => {
+      harness.workspaceEvents.push(name);
+      return { name };
+    }),
+    iterateAllLeaves: (callback: (leaf: unknown) => void) =>
+      leaves.forEach(callback),
+    getLeaf: vi.fn(),
+    setActiveLeaf: vi.fn(),
+    leaves,
+  };
   return { app: { workspace, vault: { on } }, workspace };
 }
 
@@ -82,6 +111,8 @@ describe("CommentsPlugin", () => {
     harness.menuHandler = null;
     harness.viewRegistration = null;
     harness.events = {};
+    harness.workspaceEvents = [];
+    harness.sidebar = null;
   });
 
   it("registers the review view, command, menu item, and vault events", () => {
@@ -120,7 +151,7 @@ describe("CommentsPlugin", () => {
         type: "lapis-comments-review",
         state: { file: "Notes/a.md", sourceMode: "preview" },
       },
-      { history: true },
+      { history: true }
     );
     expect(workspace.requestSaveLayout).toHaveBeenCalledOnce();
   });
@@ -146,7 +177,7 @@ describe("CommentsPlugin", () => {
           },
         },
       },
-      { history: true },
+      { history: true }
     );
   });
 
@@ -166,5 +197,89 @@ describe("CommentsPlugin", () => {
     expect(rename).toHaveBeenCalledWith("a.md", "b.md");
     expect(remove).toHaveBeenCalledOnce();
     expect(remove).toHaveBeenCalledWith("b.md");
+  });
+
+  it("registers the comments sidebar on the right with an open command", () => {
+    const { app } = createApp();
+    new CommentsPlugin(app as never).onload();
+    expect(harness.sidebar?.[0]).toBe("lapis-comments-sidebar");
+    expect(harness.sidebar?.[2]).toEqual({
+      side: "right",
+      title: "Comments",
+      icon: "message-square-text",
+    });
+    expect(harness.sidebar?.[3]).toMatchObject({
+      kind: "command",
+      command: { id: "open-comments", name: "Open Comments" },
+    });
+    expect(harness.workspaceEvents.sort()).toEqual([
+      "active-leaf-change",
+      "file-open",
+      "layout-change",
+    ]);
+  });
+
+  it("adds one Review header action to Markdown views and not to others", async () => {
+    const { app, workspace } = createApp();
+    const note = leafFor("Notes/a.md", "markdown", { mode: "source" });
+    const other = leafFor("Notes/a.md", "lapis-comments-review", {});
+    const plain = leafFor("data.json", "markdown", {});
+    workspace.leaves.push(note, other, plain);
+    const plugin = new CommentsPlugin(app as never);
+    plugin.onload();
+    plugin.onload();
+    const noteView = note.view as unknown as {
+      actions: Array<{ title: string; callback: () => void }>;
+    };
+    expect(noteView.actions).toHaveLength(1);
+    expect(noteView.actions[0]?.title).toContain("review comments");
+    expect(
+      (other.view as unknown as { actions: unknown[] }).actions
+    ).toHaveLength(0);
+    expect(
+      (plain.view as unknown as { actions: unknown[] }).actions
+    ).toHaveLength(0);
+    noteView.actions[0]!.callback();
+    await Promise.resolve();
+    expect(note.setViewState).toHaveBeenCalledWith(
+      {
+        type: "lapis-comments-review",
+        state: { file: "Notes/a.md", sourceMode: "source" },
+      },
+      { history: true }
+    );
+  });
+
+  it("does not duplicate the return-target action on Markdown views", () => {
+    const { app, workspace } = createApp();
+    const note = leafFor("Notes/a.md", "markdown", {
+      mode: "source",
+      returnTarget: { type: "lapis-comments-review", label: "Review" },
+    });
+    workspace.leaves.push(note);
+    new CommentsPlugin(app as never).onload();
+    expect(
+      (note.view as unknown as { actions: unknown[] }).actions
+    ).toHaveLength(0);
+  });
+
+  it("opens the review on a thread in the note's existing tab", async () => {
+    const { app, workspace } = createApp();
+    const note = leafFor("Notes/a.md", "markdown", { mode: "live-preview" });
+    workspace.leaves.push(note);
+    const plugin = new CommentsPlugin(app as never);
+    await plugin.openThread("Notes/a.md", "t-1");
+    expect(note.setViewState).toHaveBeenCalledWith(
+      {
+        type: "lapis-comments-review",
+        state: {
+          file: "Notes/a.md",
+          sourceMode: "live-preview",
+          focusThread: "t-1",
+        },
+      },
+      { history: true }
+    );
+    expect(workspace.setActiveLeaf).toHaveBeenCalledWith(note, { focus: true });
   });
 });

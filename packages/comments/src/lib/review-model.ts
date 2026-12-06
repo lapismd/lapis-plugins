@@ -40,7 +40,7 @@ export interface ReviewProjection {
 
 export function projectReview(
   markdown: string,
-  stored: readonly StoredComment[],
+  stored: readonly StoredComment[]
 ): ReviewProjection {
   const { blocks } = projectMarkdown(markdown);
   const items = blocks.map(
@@ -58,7 +58,7 @@ export function projectReview(
           commentable: true,
         },
       ],
-    }),
+    })
   );
   const reanchored = reanchorComments(stored, blocks);
   const threads = threadsOf(reanchored.comments);
@@ -84,7 +84,7 @@ function rootOf(comments: readonly StoredComment[]): StoredComment {
 }
 
 function groupByThread(
-  comments: readonly StoredComment[],
+  comments: readonly StoredComment[]
 ): Map<string, StoredComment[]> {
   const groups = new Map<string, StoredComment[]>();
   for (const comment of comments) {
@@ -97,7 +97,7 @@ function groupByThread(
 
 export function reanchorComments(
   stored: readonly StoredComment[],
-  blocks: readonly MarkdownBlock[],
+  blocks: readonly MarkdownBlock[]
 ): { comments: StoredComment[]; changed: boolean } {
   let changed = false;
   const next = new Map<string, StoredComment>();
@@ -197,7 +197,7 @@ function threadsOf(comments: readonly StoredComment[]): ReviewThread[] {
 
 export function filterThreads(
   threads: readonly ReviewThread[],
-  filter: ThreadFilter,
+  filter: ThreadFilter
 ): ReviewThread[] {
   return threads.filter((thread) => {
     if (filter === "all") return true;
@@ -212,7 +212,7 @@ export function applySubmission(
   existing: readonly StoredComment[],
   snapshot: TranscriptSubmission,
   blocks: readonly MarkdownBlock[],
-  now: number = Date.now(),
+  now: number = Date.now()
 ): { comments: StoredComment[]; versions: Record<string, string> } {
   let next = [...existing];
   const versions: Record<string, string> = {};
@@ -221,7 +221,9 @@ export function applySubmission(
       ? next.find((item) => item.id === submitted.editOf!.commentId)
       : undefined;
     if (previous) next = next.filter((item) => item.id !== previous.id);
-    const siblings = next.filter((item) => item.threadId === submitted.threadId);
+    const siblings = next.filter(
+      (item) => item.threadId === submitted.threadId
+    );
     const root = siblings.find((item) => !item.parentId) ?? previous;
     const block = blocks.find((item) => item.id === submitted.anchor.blockId);
     const anchor = block
@@ -284,6 +286,6 @@ function signatureOf(comments: readonly StoredComment[]): string {
       comment.version,
       comment.resolved === true,
       comment.orphaned === true,
-    ]),
+    ])
   );
 }

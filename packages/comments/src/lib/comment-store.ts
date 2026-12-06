@@ -202,8 +202,25 @@ export function setThreadResolved(
 
 export class CommentStore {
   private readonly queues = new Map<string, Promise<unknown>>();
+  private readonly listeners = new Set<(notePath: string) => void>();
 
   constructor(private readonly fs: CommentFileSystem) {}
+
+  /** Called with the note path after its comments were written or removed. */
+  subscribe(listener: (notePath: string) => void): () => void {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  }
+
+  private notify(notePath: string): void {
+    for (const listener of [...this.listeners]) {
+      try {
+        listener(notePath);
+      } catch {
+        // A faulty listener must not break persistence.
+      }
+    }
+  }
 
   async load(notePath: string): Promise<StoredComment[]> {
     return this.enqueue(notePath, async () => {
@@ -228,6 +245,7 @@ export class CommentStore {
         comments: [...comments],
       });
     });
+    this.notify(notePath);
   }
 
   /** Read-modify-write under the per-note queue. */
@@ -248,6 +266,9 @@ export class CommentStore {
         });
       }
       return next;
+    }).then((next) => {
+      this.notify(notePath);
+      return next;
     });
   }
 
@@ -265,6 +286,8 @@ export class CommentStore {
       });
       if (await this.fs.exists(from)) await this.fs.remove(from);
     });
+    this.notify(oldPath);
+    this.notify(newPath);
   }
 
   async remove(notePath: string): Promise<void> {
@@ -272,6 +295,7 @@ export class CommentStore {
       const target = await commentFilePath(notePath);
       if (await this.fs.exists(target)) await this.fs.remove(target);
     });
+    this.notify(notePath);
   }
 
   private async read(target: string): Promise<CommentFile | null> {

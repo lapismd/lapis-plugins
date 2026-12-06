@@ -1,16 +1,21 @@
 import { FileView, type TFile, type WorkspaceLeaf } from "@lapis-notes/api";
 import { mount, unmount } from "svelte";
 import ReviewDocument from "../ReviewDocument.svelte";
+import type { CommentStore } from "../comment-store";
 import { COMMENTS_REVIEW_VIEW, markdownModeFrom } from "../return-target";
+import { showMarkdown } from "../switch-view";
 
 export { COMMENTS_REVIEW_VIEW };
 
 export class CommentsReviewView extends FileView {
   #component: Record<string, unknown> | null = null;
   #sourceMode = "source";
+  #focusThread: string | undefined;
+  readonly #store: CommentStore | undefined;
 
-  constructor(leaf: WorkspaceLeaf) {
+  constructor(leaf: WorkspaceLeaf, store?: CommentStore) {
     super(leaf);
+    this.#store = store;
   }
 
   getViewType(): string {
@@ -36,9 +41,11 @@ export class CommentsReviewView extends FileView {
 
   async setState(
     state: Record<string, unknown>,
-    result: Parameters<FileView["setState"]>[1],
+    result: Parameters<FileView["setState"]>[1]
   ): Promise<void> {
     this.#sourceMode = markdownModeFrom(state?.["sourceMode"]);
+    const focus = state?.["focusThread"];
+    this.#focusThread = typeof focus === "string" ? focus : undefined;
     await super.setState(state, result);
   }
 
@@ -57,6 +64,15 @@ export class CommentsReviewView extends FileView {
   }
 
   onload(): void {
+    this.addAction(
+      "file-code",
+      "Current view: review\nClick to edit the Markdown source",
+      () => {
+        const file = this.file;
+        if (file)
+          void showMarkdown(this.app, this.leaf, file.path, this.#sourceMode);
+      }
+    );
     this.prepareHost();
     this.mount();
   }
@@ -88,6 +104,8 @@ export class CommentsReviewView extends FileView {
         leaf: this.leaf,
         filePath: this.file.path,
         sourceMode: this.#sourceMode,
+        ...(this.#store ? { store: this.#store } : {}),
+        ...(this.#focusThread ? { focusThreadId: this.#focusThread } : {}),
       },
     }) as Record<string, unknown>;
   }

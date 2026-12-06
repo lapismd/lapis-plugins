@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import {
     CommentQueue,
     Transcript,
@@ -33,6 +34,10 @@
     markdown,
     resolveFileLink,
     label = "Review",
+    readonly = false,
+    scrollButton = true,
+    logLabel = "Note blocks",
+    metadataSupplement = undefined,
     commentSend = $bindable(idleCommentSend),
     searchOpen = $bindable(false),
   }: {
@@ -42,6 +47,11 @@
     markdown?: TranscriptProps["markdown"];
     resolveFileLink?: TranscriptProps["resolveFileLink"];
     label?: string;
+    /** Show threads without selection, reply, or composer controls. */
+    readonly?: boolean;
+    scrollButton?: boolean;
+    logLabel?: string;
+    metadataSupplement?: Snippet<[TranscriptItem]> | undefined;
     searchOpen?: boolean;
     onSend?: (
       snapshot: TranscriptSubmission,
@@ -57,7 +67,7 @@
     () => ({
       items,
       author: reviewReader,
-      canComment: true,
+      canComment: !readonly,
       ...(onSend ? { canEditComment: () => true, onSend } : {}),
       ...(getMessageActions ? { getMessageActions } : {}),
       ...(resolveFileLink ? { resolveFileLink } : {}),
@@ -90,12 +100,13 @@
   {items}
   {markdown}
   author={reviewReader}
-  canComment={true}
+  canComment={!readonly}
   commentState={comments}
   view="document"
-  scrollButton={true}
+  {scrollButton}
   {label}
   bind:searchOpen
-  logLabel="Note blocks"
+  {logLabel}
+  {metadataSupplement}
   afterItems={comments.pending.length > 0 ? queuedSection : undefined}
 />

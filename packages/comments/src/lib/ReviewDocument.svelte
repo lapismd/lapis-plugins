@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import type { App, TAbstractFile, WorkspaceLeaf } from "@lapis-notes/api";
   import { createLapisMiraFileAdapter } from "@lapis-notes/markdown";
   import {
@@ -12,6 +12,9 @@
   import FileCodeIcon from "@lucide/svelte/icons/file-code";
   import MessageSquareXIcon from "@lucide/svelte/icons/message-square-x";
   import CircleCheckIcon from "@lucide/svelte/icons/circle-check";
+  import ListIcon from "@lucide/svelte/icons/list";
+  import MessageCircleIcon from "@lucide/svelte/icons/message-circle";
+  import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import RotateCcwIcon from "@lucide/svelte/icons/rotate-ccw";
   import SearchIcon from "@lucide/svelte/icons/search";
   import SendIcon from "@lucide/svelte/icons/send-horizontal";
@@ -28,10 +31,7 @@
     reviewReader,
     type ThreadFilter,
   } from "./review-model";
-  import {
-    REVIEW_RETURN_TARGET,
-    markdownModeFrom,
-  } from "./return-target";
+  import { showMarkdown } from "./switch-view";
   import { vaultCommentFileSystem } from "./vault-comment-fs";
 
   let {
@@ -41,6 +41,7 @@
     sourceMode = "source",
     label = "Review",
     store: providedStore,
+    focusThreadId = undefined,
   }: {
     app: App;
     leaf?: WorkspaceLeaf | null;
@@ -48,6 +49,8 @@
     sourceMode?: string;
     label?: string;
     store?: CommentStore;
+    /** Scroll this thread into view once the review has loaded. */
+    focusThreadId?: string | undefined;
   } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -211,25 +214,41 @@
     if (!leaf || openingSource) return;
     openingSource = true;
     try {
-      await leaf.setViewState({
-        type: "markdown",
-        state: {
-          file: filePath,
-          mode: markdownModeFrom(sourceMode),
-          returnTarget: { ...REVIEW_RETURN_TARGET },
-        },
-      });
+      await showMarkdown(app, leaf, filePath, sourceMode);
     } finally {
       openingSource = false;
     }
   }
 
-  const filters: ReadonlyArray<{ id: ThreadFilter; label: string }> = [
-    { id: "all", label: "All" },
-    { id: "open", label: "Open" },
-    { id: "resolved", label: "Resolved" },
-    { id: "orphaned", label: "Orphaned" },
-  ];
+  const filters = [
+    { id: "all", label: "All", icon: ListIcon },
+    { id: "open", label: "Open", icon: MessageCircleIcon },
+    { id: "resolved", label: "Resolved", icon: CircleCheckIcon },
+    { id: "orphaned", label: "Orphaned", icon: TriangleAlertIcon },
+  ] as const satisfies ReadonlyArray<{
+    id: ThreadFilter;
+    label: string;
+    icon: unknown;
+  }>;
+
+  let root = $state<HTMLDivElement>();
+  let focusedThread: string | undefined;
+
+  $effect(() => {
+    const target = focusThreadId;
+    if (!target || loading || missing || !root) return;
+    if (focusedThread === target) return;
+    if (!projection.threads.some((thread) => thread.id === target)) return;
+    focusedThread = target;
+    if (filter !== "all") filter = "all";
+    void tick().then(() => {
+      const node = root?.querySelector<HTMLElement>(
+        `[data-thread-id="${CSS.escape(target)}"]`,
+      );
+      node?.scrollIntoView({ block: "center" });
+      node?.setAttribute("data-focused", "true");
+    });
+  });
 
   onMount(() => {
     const onNote = (file: TAbstractFile) => {
@@ -245,39 +264,21 @@
 {#snippet resolveIcon()}<CircleCheckIcon aria-hidden="true" />{/snippet}
 {#snippet reopenIcon()}<RotateCcwIcon aria-hidden="true" />{/snippet}
 
-<div class="comments-review" data-testid="comments-review">
+<div
+  class="comments-review"
+  data-testid="comments-review"
+  bind:this={root}
+>
   <div class="comments-review-frame">
     {#if loading}
       <p class="comments-review-empty">Loading review…</p>
     {:else if missing}
       <p class="comments-review-empty">This note is no longer available.</p>
     {:else}
-      {#if orphanedThreads.length > 0 && (filter === "all" || filter === "orphaned")}
-        <section class="comments-review-orphans" aria-label="Orphaned comments">
-          <h2>Orphaned comments</h2>
-          <p>The text these comments marked is no longer in the note.</p>
-          <ul>
-            {#each orphanedThreads as orphan (orphan.id)}
-              <li>
-                <blockquote>{orphan.quote}</blockquote>
-                {#each orphan.thread.comments as comment (comment.id)}
-                  <p>{comment.text}</p>
-                {/each}
-                <button
-                  type="button"
-                  onclick={() => void removeThreads([orphan.id])}
-                >
-                  Remove
-                </button>
-              </li>
-            {/each}
-          </ul>
-        </section>
-      {/if}
       {#key projection.signature + filter}
         <ReviewTranscript
           items={projection.items}
-          threads={visibleThreads.filter((t) => !t.orphaned).map((t) => t.thread)}
+          threads={visibleThreads.map((t) => t.thread)}
           markdown={renderedMarkdown}
           {resolveFileLink}
           {label}
@@ -302,17 +303,33 @@
     </button>
     <div class="comments-review-filters" role="group" aria-label="Thread filter">
       {#each filters as option (option.id)}
+        {@const Icon = option.icon}
         <button
           type="button"
           aria-pressed={filter === option.id}
+          aria-label={`${option.label}, ${counts[option.id]}`}
+          title={`${option.label} (${counts[option.id]})`}
           onclick={() => (filter = option.id)}
         >
-          {option.label}
+          <Icon class="comments-review-filter-icon" aria-hidden="true" />
+          <span class="comments-review-filter-label">{option.label}</span>
           <span class="comments-review-count">{counts[option.id]}</span>
         </button>
       {/each}
     </div>
     <span class="comments-review-spacer"></span>
+    {#if orphanedThreads.length > 0}
+      <button
+        type="button"
+        class="comments-review-icon"
+        aria-label="Remove orphaned comments"
+        title="Remove orphaned comments"
+        onclick={() =>
+          void removeThreads(orphanedThreads.map((thread) => thread.id))}
+      >
+        <MessageSquareXIcon aria-hidden="true" />
+      </button>
+    {/if}
     <button
       type="button"
       class="comments-review-icon"
@@ -374,33 +391,9 @@
     padding: 1.25rem;
     color: var(--ui-workspace-muted-foreground, var(--muted-foreground));
   }
-  .comments-review-orphans {
-    flex: 0 0 auto;
-    max-height: 40%;
-    overflow: auto;
-    padding: 0.75rem 1.25rem;
-    border-block-end: 1px solid var(--ui-workspace-border, var(--border));
-    font-size: 0.8125rem;
-  }
-  .comments-review-orphans h2 {
-    margin: 0 0 0.25rem;
-    font-size: 0.875rem;
-  }
-  .comments-review-orphans ul {
-    margin: 0.5rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .comments-review-orphans blockquote {
-    margin: 0.5rem 0 0.25rem;
-    padding-inline-start: 0.5rem;
-    border-inline-start: 2px solid var(--border);
-    color: var(--ui-workspace-muted-foreground, var(--muted-foreground));
-  }
-  .comments-review-orphans p {
-    margin: 0.125rem 0;
-  }
   .comments-review-status {
+    container-type: inline-size;
+    container-name: comments-status;
     box-sizing: border-box;
     display: flex;
     flex: 0 0 2rem;
@@ -421,8 +414,7 @@
     display: flex;
     gap: 0.125rem;
   }
-  .comments-review-filters button,
-  .comments-review-orphans button {
+  .comments-review-filters button {
     border: 0;
     border-radius: var(--ui-workspace-radius-small, 0.25rem);
     padding: 0 0.375rem;
@@ -432,13 +424,29 @@
     line-height: 1.5rem;
   }
   .comments-review-filters button:hover,
-  .comments-review-orphans button:hover {
-    color: var(--foreground);
-    background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  }
   .comments-review-filters button[aria-pressed="true"] {
     color: var(--foreground);
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+  .comments-review-filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .comments-review-filters :global(.comments-review-filter-icon) {
+    display: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+  }
+  /* Narrow footer: keep each filter as its icon and count. */
+  @container comments-status (max-width: 26rem) {
+    .comments-review-filter-label {
+      display: none;
+    }
+    .comments-review-filters :global(.comments-review-filter-icon) {
+      display: block;
+    }
   }
   .comments-review-count {
     margin-inline-start: 0.125rem;
@@ -464,6 +472,11 @@
   .comments-review-icon :global(svg) {
     width: 0.875rem;
     height: 0.875rem;
+  }
+  .comments-review :global([data-thread-id][data-focused="true"]) {
+    outline: 2px solid var(--ring, var(--primary));
+    outline-offset: 2px;
+    border-radius: var(--radius);
   }
   .comments-review-icon.comments-review-send {
     border-radius: 50%;

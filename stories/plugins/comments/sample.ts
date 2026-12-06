@@ -60,7 +60,11 @@ export async function sampleSidecar(): Promise<{
     };
   };
   const comments: StoredComment[] = [
-    make("c1", "last Friday of the month", "Can we confirm the date with support?"),
+    make(
+      "c1",
+      "last Friday of the month",
+      "Can we confirm the date with support?"
+    ),
     make("c2", "last Friday of the month", "Confirmed for the 28th.", {
       threadId: "c1",
       parentId: "c1",

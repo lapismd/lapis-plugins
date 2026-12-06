@@ -160,3 +160,18 @@ describe("comment helpers", () => {
     ).toBeUndefined();
   });
 });
+
+describe("CommentStore.subscribe", () => {
+  it("notifies after update, rename and remove, and stops on unsubscribe", async () => {
+    const store = new CommentStore(memoryFs().fs);
+    const seen: string[] = [];
+    const stop = store.subscribe((path) => seen.push(path));
+    await store.update("a.md", () => [comment("c1")]);
+    await store.rename("a.md", "b.md");
+    await store.remove("b.md");
+    expect(seen).toEqual(["a.md", "a.md", "b.md", "b.md"]);
+    stop();
+    await store.update("c.md", () => [comment("c1")]);
+    expect(seen).toHaveLength(4);
+  });
+});

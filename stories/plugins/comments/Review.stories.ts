@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ReviewDocument } from "@lapis-notes/comments";
 import ReviewDemo from "./ReviewDemo.svelte";
 
@@ -24,8 +24,10 @@ type Story = StoryObj<typeof meta>;
 const ready = async (canvasElement: HTMLElement) => {
   await waitFor(
     () =>
-      expect(canvasElement.querySelector('[data-status="ready"]')).not.toBeNull(),
-    { timeout: 30_000 },
+      expect(
+        canvasElement.querySelector('[data-status="ready"]')
+      ).not.toBeNull(),
+    { timeout: 30_000 }
   );
   return within(canvasElement);
 };
@@ -55,10 +57,10 @@ export const FromMarkdown: Story = {
       () =>
         expect(
           canvasElement.querySelector(
-            '[data-ui-component="markdown-editing-surface"]',
-          )?.textContent,
+            '[data-ui-component="markdown-editing-surface"]'
+          )?.textContent
         ).toContain("Launch plan"),
-      { timeout: 15_000 },
+      { timeout: 15_000 }
     );
     expect(canvas.queryByText(/Confirmed for the 28th/)).toBeNull();
     const owner = canvasElement.querySelector<
@@ -69,12 +71,29 @@ export const FromMarkdown: Story = {
     // Focus the note's tab, as a click on it would, before toggling.
     lapisApp!.workspace.setActiveLeaf(
       lapisApp!.workspace.getLeavesOfType("markdown")[0],
-      { focus: true },
+      { focus: true }
     );
-    await lapisApp!.commands.executeCommand("lapis-comments:toggle-review-mode");
+    await lapisApp!.commands.executeCommand(
+      "lapis-comments:toggle-review-mode"
+    );
     await waitFor(
       () => expect(canvas.getByText(/Confirmed for the 28th/)).toBeVisible(),
-      { timeout: 15_000 },
+      { timeout: 15_000 }
+    );
+    // The sidebar lists the threads with their source lines and removed text.
+    const sidebar = within(
+      canvasElement.querySelector<HTMLElement>(
+        "[data-testid='comments-sidebar']"
+      )!
+    );
+    await waitFor(() => expect(sidebar.getByText("Line 7")).toBeVisible());
+    expect(sidebar.getByText("Line 11")).toBeVisible();
+    expect(sidebar.getByText("Text removed")).toBeVisible();
+    await userEvent.click(sidebar.getByText("Line 11"));
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector('[data-thread-id][data-focused="true"]')
+      ).not.toBeNull()
     );
   },
 };
@@ -86,7 +105,7 @@ export const ReviewMode: Story = {
     const canvas = await ready(canvasElement);
     await waitFor(
       () => expect(canvas.getByText(/Confirmed for the 28th/)).toBeVisible(),
-      { timeout: 15_000 },
+      { timeout: 15_000 }
     );
     expect(canvas.getByText(/Can we confirm the date/)).toBeVisible();
   },
