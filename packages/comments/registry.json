@@ -1,0 +1,152 @@
+{
+  "$schema": "https://registry.lapis.md/schemas/plugin-source.schema.json",
+  "schemaVersion": 2,
+  "categories": ["writing"],
+  "highlights": [
+    "Review any Markdown note with threaded comments.",
+    "Keep comments outside the note in a sidecar file.",
+    "Comments follow their text when the note changes."
+  ],
+  "documentationUrl": "https://github.com/lapismd/lapis-plugins/tree/main/packages/comments#readme",
+  "appearance": {
+    "icon": "file-text",
+    "accent": "#06B6D4"
+  },
+  "media": {
+    "banner": {
+      "alt": "Lapis Comments showing a launch plan in review mode with threaded comments in the note and the Comments sidebar open on the right, with the left sidebar closed.",
+      "images": {
+        "preview": {
+          "path": "registry-assets/banner.preview.webp"
+        },
+        "full": {
+          "path": "registry-assets/banner.full.webp"
+        },
+        "light": {
+          "path": "registry-assets/banner.light.webp"
+        },
+        "dark": {
+          "path": "registry-assets/banner.dark.webp"
+        }
+      },
+      "capture": {
+        "storyId": "plugins-comments-registry-screenshots--overview",
+        "focus": "full-shell"
+      }
+    }
+  },
+  "gallery": [
+    {
+      "id": "markdown-entry",
+      "alt": "A Markdown launch plan with the Review icon in its header and the Comments sidebar listing every thread beside it.",
+      "images": {
+        "preview": {
+          "path": "registry-assets/gallery/markdown-entry.preview.webp"
+        },
+        "full": {
+          "path": "registry-assets/gallery/markdown-entry.full.webp"
+        },
+        "light": {
+          "path": "registry-assets/gallery/markdown-entry.light.webp"
+        },
+        "dark": {
+          "path": "registry-assets/gallery/markdown-entry.dark.webp"
+        }
+      },
+      "capture": {
+        "storyId": "plugins-comments-registry-screenshots--markdown-entry",
+        "focus": "full-shell"
+      },
+      "card": {
+        "headline": [
+          {
+            "text": "Review any note",
+            "tone": "neutral"
+          },
+          {
+            "text": "in one click",
+            "tone": "cyan"
+          }
+        ],
+        "description": [
+          {
+            "text": "Switch a",
+            "tone": "neutral"
+          },
+          {
+            "text": "Markdown",
+            "tone": "cyan"
+          },
+          {
+            "text": "note to",
+            "tone": "neutral"
+          },
+          {
+            "text": "review",
+            "tone": "violet"
+          },
+          {
+            "text": "and back in the same tab.",
+            "tone": "neutral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thread-focus",
+      "alt": "The review view opened on a single comment thread, which is marked while the sidebar keeps the full list in view.",
+      "images": {
+        "preview": {
+          "path": "registry-assets/gallery/thread-focus.preview.webp"
+        },
+        "full": {
+          "path": "registry-assets/gallery/thread-focus.full.webp"
+        },
+        "light": {
+          "path": "registry-assets/gallery/thread-focus.light.webp"
+        },
+        "dark": {
+          "path": "registry-assets/gallery/thread-focus.dark.webp"
+        }
+      },
+      "capture": {
+        "storyId": "plugins-comments-registry-screenshots--thread-focus",
+        "focus": "full-shell"
+      },
+      "card": {
+        "headline": [
+          {
+            "text": "Jump to",
+            "tone": "neutral"
+          },
+          {
+            "text": "any thread",
+            "tone": "violet"
+          }
+        ],
+        "description": [
+          {
+            "text": "Pick a",
+            "tone": "neutral"
+          },
+          {
+            "text": "comment",
+            "tone": "violet"
+          },
+          {
+            "text": "in the sidebar and land on",
+            "tone": "neutral"
+          },
+          {
+            "text": "the exact line",
+            "tone": "green"
+          },
+          {
+            "text": "it marks.",
+            "tone": "neutral"
+          }
+        ]
+      }
+    }
+  ]
+}

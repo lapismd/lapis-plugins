@@ -1,0 +1,1 @@
+Comments adds a review mode to every Markdown note. Select text, start a thread, reply, and resolve it. Comments are stored beside the vault in a sidecar file, so the note stays plain Markdown, and each thread follows its text when the note is edited.

@@ -186,6 +186,12 @@
   "stories/plugins/sync/panels/Sync.stories.ts": {
     "kind": "application"
   },
+  "stories/plugins/comments/RegistryScreenshots.stories.ts": {
+    "kind": "application"
+  },
+  "stories/plugins/comments/Review.stories.ts": {
+    "kind": "application"
+  },
   "stories/plugins/transcripts/RegistryScreenshots.stories.ts": {
     "kind": "application"
   },

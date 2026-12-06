@@ -12,6 +12,7 @@ signed `.lapis-plugin` release asset.
 | ---------------------------- | --------------------- |
 | `@lapis-notes/bases`         | `bases`               |
 | `@lapis-notes/bookmarks`     | `bookmarks`           |
+| `@lapis-notes/comments`      | `lapis-comments`      |
 | `@lapis-notes/graph`         | `lapis-graph`         |
 | `@lapis-notes/history`       | `history`             |
 | `@lapis-notes/markdown`      | `markdown`            |

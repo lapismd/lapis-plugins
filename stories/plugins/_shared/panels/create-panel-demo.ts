@@ -78,6 +78,8 @@ export interface PanelDemoOpenDocument {
 
 export interface PanelDemoOptions {
   hideSidebars?: boolean;
+  /** Close only the left dock; the right dock keeps its width. */
+  hideLeftSidebar?: boolean;
   diagnostics?: PanelDemoDiagnostics;
   graphData?: "default" | "registry-rich";
   plugins?: Parameters<App["plugins"]["registerCorePlugins"]>[0];
@@ -570,8 +572,10 @@ export function createPanelDemoSeed(
   const useRegistryGraphData =
     (kind === "graph" || kind === "local-graph") &&
     options.graphData === "registry-rich";
-  if (options.hideSidebars) {
-    for (const side of ["left", "right"] as const) {
+  if (options.hideSidebars || options.hideLeftSidebar) {
+    for (const side of options.hideSidebars
+      ? (["left", "right"] as const)
+      : (["left"] as const)) {
       const dock = workspaceLayout[side];
       if (dock && typeof dock === "object") {
         (dock as Record<string, unknown>).width = "0px";

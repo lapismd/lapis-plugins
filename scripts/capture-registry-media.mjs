@@ -323,6 +323,7 @@ function registryStoryTitle(directory) {
     canvas: "Canvas",
     pdf: "PDF",
     docx: "DOCX",
+    comments: "Comments",
     transcripts: "Transcripts",
     wordcount: "Word Count",
   };

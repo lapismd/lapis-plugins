@@ -8,6 +8,7 @@ const packages = [
   "bases",
   "bookmarks",
   "canvas",
+  "comments",
   "community",
   "csv",
   "docx",
