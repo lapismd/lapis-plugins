@@ -21,18 +21,69 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const ReviewMode: Story = {
-  name: "Review mode",
-  render: () => ({ Component: ReviewDemo }),
+const ready = async (canvasElement: HTMLElement) => {
+  await waitFor(
+    () =>
+      expect(canvasElement.querySelector('[data-status="ready"]')).not.toBeNull(),
+    { timeout: 30_000 },
+  );
+  return within(canvasElement);
+};
+
+interface DemoApp {
+  commands: { executeCommand: (id: string) => Promise<unknown> | unknown };
+  workspace: {
+    getLeavesOfType: (type: string) => unknown[];
+    setActiveLeaf: (leaf: unknown, options?: { focus?: boolean }) => void;
+  };
+}
+
+export const FromMarkdown: Story = {
+  name: "From Markdown to review",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A Markdown note opened from the Explorer. The Toggle review mode command (also in the note's menu as Review comments) swaps the same tab to the threaded review view.",
+      },
+    },
+  },
+  render: () => ({ Component: ReviewDemo, props: { start: "markdown" } }),
   play: async ({ canvasElement }) => {
+    const canvas = await ready(canvasElement);
     await waitFor(
       () =>
         expect(
-          canvasElement.querySelector('[data-status="ready"]'),
-        ).not.toBeNull(),
-      { timeout: 30_000 },
+          canvasElement.querySelector(
+            '[data-ui-component="markdown-editing-surface"]',
+          )?.textContent,
+        ).toContain("Launch plan"),
+      { timeout: 15_000 },
     );
-    const canvas = within(canvasElement);
+    expect(canvas.queryByText(/Confirmed for the 28th/)).toBeNull();
+    const owner = canvasElement.querySelector<
+      HTMLElement & { __lapisApp?: DemoApp }
+    >("[data-testid='panel-demo']");
+    const lapisApp = owner?.__lapisApp;
+    expect(lapisApp).toBeDefined();
+    // Focus the note's tab, as a click on it would, before toggling.
+    lapisApp!.workspace.setActiveLeaf(
+      lapisApp!.workspace.getLeavesOfType("markdown")[0],
+      { focus: true },
+    );
+    await lapisApp!.commands.executeCommand("lapis-comments:toggle-review-mode");
+    await waitFor(
+      () => expect(canvas.getByText(/Confirmed for the 28th/)).toBeVisible(),
+      { timeout: 15_000 },
+    );
+  },
+};
+
+export const ReviewMode: Story = {
+  name: "Review mode",
+  render: () => ({ Component: ReviewDemo, props: { start: "review" } }),
+  play: async ({ canvasElement }) => {
+    const canvas = await ready(canvasElement);
     await waitFor(
       () => expect(canvas.getByText(/Confirmed for the 28th/)).toBeVisible(),
       { timeout: 15_000 },

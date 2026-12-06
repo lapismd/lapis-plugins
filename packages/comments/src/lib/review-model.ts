@@ -53,7 +53,7 @@ export function projectReview(
           id: block.id,
           revision: block.revision,
           kind: "markdown",
-          label: "",
+          label: blockLabel(block),
           text: block.text,
           commentable: true,
         },
@@ -70,6 +70,13 @@ export function projectReview(
     changed: reanchored.changed,
     signature: signatureOf(reanchored.comments),
   };
+}
+
+/** Accessible name for a block, e.g. "paragraph in Scope". */
+export function blockLabel(block: MarkdownBlock): string {
+  const kind = block.kind === "code" ? "code block" : block.kind;
+  const section = block.headingPath[block.headingPath.length - 1];
+  return section && block.kind !== "heading" ? `${kind} in ${section}` : kind;
 }
 
 function rootOf(comments: readonly StoredComment[]): StoredComment {

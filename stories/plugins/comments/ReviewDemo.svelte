@@ -7,11 +7,16 @@
     COMMENTS_REVIEW_VIEW,
     CommentsPlugin,
   } from "@lapis-notes/comments";
+  import { FileExplorerView } from "@lapis-notes/file-explorer";
   import { bootPanelDemo } from "../_shared/panels/create-panel-demo";
   import { sampleNoteMarkdown, sampleNotePath, sampleSidecar } from "./sample";
   import "../../workspace/lapis-editor-demo/lapis-editor-demo.css";
   import "@lapismd/mira/themes/obsidian.css";
   import "@lapismd/mira-editor/styles.css";
+
+  let { start = "markdown" }: { start?: "markdown" | "review" } = $props();
+
+  const OPEN_EXPLORER_COMMAND = "lapis-file-explorer:open-explorer";
 
   let app = $state<App | null>(null);
   let status = $state("booting");
@@ -54,13 +59,24 @@
       const sidecar = await sampleSidecar();
       await adapter.mkdir(".lapis/comments");
       await adapter.write(sidecar.path, sidecar.data);
-      await (leaf as WorkspaceLeaf).setViewState({
-        type: COMMENTS_REVIEW_VIEW,
-        state: { file: sampleNotePath },
-      });
-      runtime.app.workspace.setActiveLeaf(leaf as WorkspaceLeaf, {
-        focus: false,
-      });
+      const note = runtime.app.vault.getFileByPath(sampleNotePath);
+      if (!note) throw new Error("Missing sample note");
+      const mainLeaf = leaf as WorkspaceLeaf;
+      if (start === "review") {
+        await mainLeaf.setViewState({
+          type: COMMENTS_REVIEW_VIEW,
+          state: { file: sampleNotePath },
+        });
+      } else {
+        await mainLeaf.openFile(note);
+      }
+      runtime.app.workspace.setActiveLeaf(mainLeaf, { focus: false });
+      await runtime.app.commands.executeCommand(OPEN_EXPLORER_COMMAND);
+      const explorer = await waitForExplorer(runtime.app);
+      if (explorer.view instanceof FileExplorerView) {
+        explorer.view.revealPath(sampleNotePath);
+      }
+      runtime.app.workspace.setActiveLeaf(mainLeaf, { focus: false });
       return runtime;
     });
     void runtimePromise
@@ -81,6 +97,16 @@
         .catch(() => undefined);
     };
   });
+
+  async function waitForExplorer(app: App): Promise<WorkspaceLeaf> {
+    const started = Date.now();
+    while (Date.now() - started < 5_000) {
+      const found = app.workspace.getLeavesOfType("file-explorer")[0];
+      if (found?.view instanceof FileExplorerView) return found;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error("Open Explorer did not create a file explorer leaf");
+  }
 </script>
 
 <div
