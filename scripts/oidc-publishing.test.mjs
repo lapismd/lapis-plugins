@@ -145,6 +145,7 @@ test("offers explicit plugin checkboxes instead of a free-form selector", () => 
     "plugin_bases",
     "plugin_bookmarks",
     "plugin_canvas",
+    "plugin_comments",
     "plugin_csv",
     "plugin_docx",
     "plugin_graph",

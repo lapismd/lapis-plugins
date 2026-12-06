@@ -460,3 +460,8 @@ Its image audit is separate from native service and platform acceptance.
 
 The workspace minimatch refresh affects JavaScript dependency resolution.
 Native service crate pins and installation admission remain unchanged.
+
+## Workspace isolation
+
+Agent and parallel work on these native-service chapters uses `jj workspace add`
+rather than Git worktrees; the Jujutsu inventory rules above are unchanged.

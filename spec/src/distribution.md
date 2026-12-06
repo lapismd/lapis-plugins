@@ -693,3 +693,10 @@ separate package entries.
 The current source policy covers all thirteen consumed external first-party
 packages and seventeen active importers. New uncovered package or importer
 edges fail the ordinary offline intake guard before any specification exemption.
+
+## Comments release selection
+
+The static release workflows offer a `plugin_comments` checkbox, and the OIDC
+publishing regression asserts it beside every other releasable plugin. Comments
+publishes through the same `release.yml` trusted publisher and `first-publication`
+environment as its siblings.
