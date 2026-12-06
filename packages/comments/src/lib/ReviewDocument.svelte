@@ -285,10 +285,17 @@
 {#snippet resolveIcon()}<CircleCheckIcon aria-hidden="true" />{/snippet}
 {#snippet reopenIcon()}<RotateCcwIcon aria-hidden="true" />{/snippet}
 
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="comments-review"
   data-testid="comments-review"
   bind:this={root}
+  onkeydown={(event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f") {
+      event.preventDefault();
+      searchOpen = true;
+    }
+  }}
 >
   <div class="comments-review-frame">
     {#if loading}

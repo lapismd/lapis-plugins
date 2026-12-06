@@ -31,12 +31,21 @@ export const HISTORY_BINARY_EXTENSIONS = new Set([
   "otf",
 ]);
 
+/** Comments' sidecar: `.lapis/comments/<sha1 of the note path>.json`. */
+const COMMENT_SIDECAR = /(?:^|\/)\.lapis\/comments\/[0-9a-f]{40}\.json$/u;
+
+export function isCommentSidecarPath(path: string): boolean {
+  return COMMENT_SIDECAR.test(normalizePath(path));
+}
+
 export function isHistoryTrackedFile(
   file: TFile,
-  settings: HistoryPluginSettings,
+  settings: HistoryPluginSettings
 ): boolean {
   const path = normalizePath(file.path);
-  if (isLapisInternalPath(path)) {
+  // Review comments are user content stored under `.lapis`; keep their history.
+  const commentSidecar = isCommentSidecarPath(path);
+  if (!commentSidecar && isLapisInternalPath(path)) {
     return false;
   }
 
@@ -50,8 +59,9 @@ export function isHistoryTrackedFile(
   }
 
   if (
+    !commentSidecar &&
     settings.excludeGlobs.some((pattern) =>
-      matchesEditorAssociationGlob(pattern, path),
+      matchesEditorAssociationGlob(pattern, path)
     )
   ) {
     return false;
@@ -60,7 +70,7 @@ export function isHistoryTrackedFile(
   if (
     settings.includeGlobs.length > 0 &&
     !settings.includeGlobs.some((pattern) =>
-      matchesEditorAssociationGlob(pattern, path),
+      matchesEditorAssociationGlob(pattern, path)
     )
   ) {
     return false;

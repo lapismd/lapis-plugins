@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_HISTORY_SETTINGS } from "./history-settings";
-import { isHistoryTrackedFile } from "./history-tracking";
+import { isCommentSidecarPath, isHistoryTrackedFile } from "./history-tracking";
 
 function file(path: string, size = 32, extension?: string) {
   const name = path.split("/").at(-1) ?? path;
@@ -16,26 +16,52 @@ function file(path: string, size = 32, extension?: string) {
 describe("history tracking", () => {
   it("skips internal, excluded, oversized, and binary files", () => {
     expect(
-      isHistoryTrackedFile(file("Notes/Welcome.md"), DEFAULT_HISTORY_SETTINGS),
+      isHistoryTrackedFile(file("Notes/Welcome.md"), DEFAULT_HISTORY_SETTINGS)
     ).toBe(true);
     expect(
-      isHistoryTrackedFile(file(".lapis/agents/chat.json"), DEFAULT_HISTORY_SETTINGS),
+      isHistoryTrackedFile(
+        file(".lapis/agents/chat.json"),
+        DEFAULT_HISTORY_SETTINGS
+      )
     ).toBe(false);
     expect(
-      isHistoryTrackedFile(file(".jj/repo"), DEFAULT_HISTORY_SETTINGS),
+      isHistoryTrackedFile(file(".jj/repo"), DEFAULT_HISTORY_SETTINGS)
     ).toBe(false);
     expect(
-      isHistoryTrackedFile(file(".git/config"), DEFAULT_HISTORY_SETTINGS),
+      isHistoryTrackedFile(file(".git/config"), DEFAULT_HISTORY_SETTINGS)
     ).toBe(false);
     expect(
-      isHistoryTrackedFile(file("photo.png"), DEFAULT_HISTORY_SETTINGS),
+      isHistoryTrackedFile(file("photo.png"), DEFAULT_HISTORY_SETTINGS)
     ).toBe(false);
     expect(
       isHistoryTrackedFile(
         file("Notes/Welcome.md", 300_000),
-        DEFAULT_HISTORY_SETTINGS,
-      ),
+        DEFAULT_HISTORY_SETTINGS
+      )
     ).toBe(false);
+  });
+
+  it("tracks the comments sidecar even though it lives under .lapis", () => {
+    const sidecar =
+      ".lapis/comments/8a2b1a76b3ac45328f40cdf0333f12ae816224f9.json";
+    expect(isCommentSidecarPath(sidecar)).toBe(true);
+    expect(isCommentSidecarPath(`Vault/${sidecar}`)).toBe(true);
+    expect(isHistoryTrackedFile(file(sidecar), DEFAULT_HISTORY_SETTINGS)).toBe(
+      true
+    );
+    expect(
+      isHistoryTrackedFile(file(sidecar, 300_000), DEFAULT_HISTORY_SETTINGS)
+    ).toBe(false);
+    for (const other of [
+      ".lapis/comments/notes.json",
+      ".lapis/comments/8a2b1a76b3ac45328f40cdf0333f12ae816224f9.json.tmp",
+      ".lapis/comments/nested/8a2b1a76b3ac45328f40cdf0333f12ae816224f9.json",
+      ".lapis/plugins/comments/data.json",
+    ]) {
+      expect(isHistoryTrackedFile(file(other), DEFAULT_HISTORY_SETTINGS)).toBe(
+        false
+      );
+    }
   });
 
   it("honors an optional extension allowlist", () => {
@@ -56,13 +82,13 @@ describe("history tracking", () => {
 
     expect(isHistoryTrackedFile(file("Notes/Welcome.md"), settings)).toBe(true);
     expect(isHistoryTrackedFile(file("Projects/plan.md"), settings)).toBe(
-      false,
+      false
     );
     expect(
       isHistoryTrackedFile(file(".obsidian/app.json"), {
         ...settings,
         includeGlobs: [".obsidian/**"],
-      }),
+      })
     ).toBe(false);
   });
 });
