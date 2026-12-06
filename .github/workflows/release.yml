@@ -18,6 +18,11 @@ on:
         required: true
         default: true
         type: boolean
+      plugin_comments:
+        description: Release @lapis-notes/comments
+        required: true
+        default: true
+        type: boolean
       plugin_csv:
         description: Release @lapis-notes/csv
         required: true
@@ -133,6 +138,7 @@ jobs:
             bases
             bookmarks
             canvas
+            comments
             csv
             docx
             graph
@@ -151,6 +157,7 @@ jobs:
             "${{ inputs.plugin_bases }}"
             "${{ inputs.plugin_bookmarks }}"
             "${{ inputs.plugin_canvas }}"
+            "${{ inputs.plugin_comments }}"
             "${{ inputs.plugin_csv }}"
             "${{ inputs.plugin_docx }}"
             "${{ inputs.plugin_graph }}"
