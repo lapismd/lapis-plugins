@@ -1,5 +1,11 @@
 # History changelog
 
+## 0.6.0
+
+### Minor Changes
+
+- [#195](https://github.com/lapismd/lapis-plugins/pull/195) [`5879cb7`](https://github.com/lapismd/lapis-plugins/commit/5879cb777202492057f7958cb025ce551c562e89) Thanks [@stevejuma](https://github.com/stevejuma)! - Track the Comments sidecar (`.lapis/comments/<sha1>.json`) in file history even though it lives under `.lapis`.
+
 ## 0.5.2
 
 ### Patch Changes
