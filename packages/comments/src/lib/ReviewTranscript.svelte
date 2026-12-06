@@ -96,6 +96,10 @@
   <CommentQueue state={comments} />
 {/snippet}
 
+{#snippet findField()}
+  <input class="comments-find" type="text" aria-label="Find" />
+{/snippet}
+
 <Transcript
   {items}
   {markdown}
@@ -105,7 +109,7 @@
   view="document"
   {scrollButton}
   {label}
-  bind:searchOpen
+  beforeItems={searchOpen ? findField : undefined}
   {logLabel}
   {metadataSupplement}
   afterItems={comments.pending.length > 0 ? queuedSection : undefined}

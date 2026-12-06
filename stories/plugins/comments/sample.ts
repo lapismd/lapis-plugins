@@ -23,6 +23,30 @@ The beta covers sync, review mode and the new search panel. Plugin authors get a
 ## Risks
 
 Migration of older vaults is the largest open risk and needs a dry run.
+
+## Rollout
+
+Week one opens the beta to the design partners who asked for early access. Week two widens it to every workspace on the waitlist, and week three removes the invitation requirement.
+
+## Support
+
+Support handles beta questions through the shared inbox. Escalations that need an engineer go to the on-call rotation, which is staffed during working hours only.
+
+## Metrics
+
+We track weekly active vaults, review comments per note and the share of notes that open in review mode. The target is forty percent weekly retention after the first month.
+
+## Pricing
+
+The beta is free. Paid plans start when the beta ends, and existing beta vaults keep their storage allowance for a further quarter.
+
+## Documentation
+
+The guide covers installing the plugin, adding the first comment and resolving a thread. Screenshots are refreshed before the public announcement.
+
+## Open questions
+
+Do we need a separate announcement for plugin authors? Which analytics events are safe to collect without consent?
 `;
 
 /** A comment whose quote was removed from the note, to show the orphaned state. */
@@ -74,6 +98,60 @@ export async function sampleSidecar(): Promise<{
     make("c3", "stable API surface", "Link to the API changelog here.", {
       resolved: true,
       resolvedBy: "reviewer-2",
+    }),
+    make(
+      "c5",
+      "design partners who asked for early access",
+      "Which partners are on this list? I only know of three.",
+      { authorName: "Sam", authorId: "reviewer-2" }
+    ),
+    make(
+      "c6",
+      "design partners who asked for early access",
+      "Five, see the tracker.",
+      {
+        threadId: "c5",
+        parentId: "c5",
+      }
+    ),
+    make(
+      "c7",
+      "invitation requirement",
+      "Should this wait for the security review?"
+    ),
+    make(
+      "c8",
+      "shared inbox",
+      "Add the escalation address so nobody has to look it up.",
+      { authorName: "Sam", authorId: "reviewer-2" }
+    ),
+    make(
+      "c9",
+      "staffed during working hours only",
+      "Is that enough for a public beta?",
+      {
+        resolved: true,
+        resolvedBy: "reviewer-1",
+      }
+    ),
+    make(
+      "c10",
+      "forty percent weekly retention",
+      "Where does the forty percent come from?"
+    ),
+    make(
+      "c11",
+      "existing beta vaults keep their storage allowance",
+      "Confirm this with finance before we publish.",
+      {
+        authorName: "Sam",
+        authorId: "reviewer-2",
+      }
+    ),
+    make("c12", "Screenshots are refreshed", "Dark and light, please."),
+    make("c13", "without consent", "Legal needs to answer this one.", {
+      authorName: "Sam",
+      authorId: "reviewer-2",
     }),
   ];
   const { block } = find("dry run");

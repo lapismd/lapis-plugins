@@ -19,3 +19,4 @@ export * from "./lib/project-markdown";
 export * from "./lib/review-model";
 export * from "./lib/thread-summary";
 export * from "./lib/switch-view";
+export * from "./lib/search-text";

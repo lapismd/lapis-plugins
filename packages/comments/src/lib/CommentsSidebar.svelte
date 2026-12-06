@@ -87,11 +87,11 @@
 
   onMount(() => {
     trackFile();
-    const refs = [
+    const unsubscribers = [
       app.workspace.on("active-leaf-change", trackFile),
       app.workspace.on("file-open", trackFile),
       app.workspace.on("layout-change", trackFile),
-    ];
+    ].map((ref) => () => app.workspace.offref(ref as never));
     const onNote = (file: TAbstractFile) => {
       if (file.path === filePath) void refresh();
     };
@@ -100,7 +100,7 @@
       if (path === filePath) void refresh();
     });
     return () => {
-      for (const ref of refs) app.workspace.offref(ref);
+      for (const off of unsubscribers) off();
       app.vault.offref(modify);
       stop();
     };

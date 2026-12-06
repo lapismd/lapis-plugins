@@ -13,6 +13,7 @@ import {
 import manifestSpec from "../../manifest.json";
 import { CommentStore } from "./comment-store";
 import { COMMENTS_PLUGIN_ID } from "./ids";
+import { COMMENTS_SEARCH_PRIORITY, noteWithComments } from "./search-text";
 import { markdownModeFrom } from "./return-target";
 import { showMarkdown, showReview } from "./switch-view";
 import { vaultCommentFileSystem } from "./vault-comment-fs";
@@ -86,6 +87,7 @@ export class CommentsPlugin extends Plugin {
       );
     }
     this.syncHeaderActions();
+    this.registerSearchProvider();
     this.registerMarkdownViewMenuItem(this.addMarkdownViewMenuItem);
     this.addCommand({
       id: "toggle-review-mode",
@@ -107,6 +109,28 @@ export class CommentsPlugin extends Plugin {
         }
       })
     );
+  }
+
+  /** Index each note with its comments and re-index it when they change. */
+  private registerSearchProvider(): void {
+    this.registerSearchDocumentProvider("notes-with-comments", {
+      version: "1",
+      priority: COMMENTS_SEARCH_PRIORITY,
+      matches: (file) => isMarkdownFile(file),
+      extract: async ({ file, content }) => {
+        const comments = await this.store
+          .load(file.path)
+          .catch(() => [] as never[]);
+        return { content: noteWithComments(content, comments) };
+      },
+    });
+    const unsubscribe = this.store.subscribe((path) => {
+      const cache = this.app.metadataCache as {
+        processFileCache?: (file: string) => Promise<unknown>;
+      };
+      void cache.processFileCache?.(path)?.catch(() => undefined);
+    });
+    this.register(unsubscribe);
   }
 
   private readonly addMarkdownViewMenuItem = ({

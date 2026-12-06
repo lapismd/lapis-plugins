@@ -8,6 +8,11 @@ const harness = vi.hoisted(() => ({
   events: {} as Record<string, (...args: never[]) => void>,
   workspaceEvents: [] as string[],
   sidebar: null as null | unknown[],
+  searchProvider: null as null | {
+    priority?: number;
+    matches(file: unknown): boolean;
+    extract(ctx: unknown): Promise<{ content: string }>;
+  },
 }));
 
 vi.mock("./views/review-view", () => ({
@@ -52,6 +57,10 @@ vi.mock("@lapis-notes/api", () => {
       harness.menuHandler = handler;
     }
     registerEvent() {}
+    register() {}
+    registerSearchDocumentProvider(_id: string, provider: never) {
+      harness.searchProvider = provider;
+    }
     registerSidebarView(...args: unknown[]) {
       harness.sidebar = args;
     }
@@ -89,7 +98,12 @@ function createApp() {
     setActiveLeaf: vi.fn(),
     leaves,
   };
-  return { app: { workspace, vault: { on } }, workspace };
+  const processFileCache = vi.fn(async () => null);
+  return {
+    app: { workspace, vault: { on }, metadataCache: { processFileCache } },
+    workspace,
+    processFileCache,
+  };
 }
 
 function leafFor(path: string, type: string, state: Record<string, unknown>) {
@@ -98,7 +112,10 @@ function leafFor(path: string, type: string, state: Record<string, unknown>) {
     type: string;
     state: Record<string, unknown>;
   })();
-  view.file = { path, extension: path.split(".").at(-1) ?? "" };
+  view.file = {
+    path,
+    extension: path.split(".").at(-1) ?? "",
+  } as never;
   view.type = type;
   view.state = state;
   return { view, setViewState: vi.fn(async () => undefined) };
@@ -113,6 +130,7 @@ describe("CommentsPlugin", () => {
     harness.events = {};
     harness.workspaceEvents = [];
     harness.sidebar = null;
+    harness.searchProvider = null;
   });
 
   it("registers the review view, command, menu item, and vault events", () => {
@@ -281,5 +299,33 @@ describe("CommentsPlugin", () => {
       { history: true }
     );
     expect(workspace.setActiveLeaf).toHaveBeenCalledWith(note, { focus: true });
+  });
+
+  it("indexes notes together with their comments and re-indexes on change", async () => {
+    const { app, processFileCache } = createApp();
+    const plugin = new CommentsPlugin(app as never);
+    vi.spyOn(plugin.store, "load").mockResolvedValue([
+      {
+        id: "c1",
+        threadId: "c1",
+        quote: "stable API",
+        text: "Link the changelog",
+        authorName: "Riya",
+      } as never,
+    ]);
+    plugin.onload();
+    const provider = harness.searchProvider!;
+    expect(provider.priority).toBeGreaterThan(0);
+    expect(provider.matches({ extension: "md" })).toBe(true);
+    expect(provider.matches({ extension: "canvas" })).toBe(false);
+    const result = await provider.extract({
+      file: { path: "a.md" },
+      content: "# A",
+    });
+    expect(result.content).toContain("# A");
+    expect(result.content).toContain("Riya: Link the changelog");
+    await plugin.store.save("a.md", []).catch(() => undefined);
+    (plugin.store as unknown as { notify(p: string): void }).notify("a.md");
+    expect(processFileCache).toHaveBeenCalledWith("a.md");
   });
 });
