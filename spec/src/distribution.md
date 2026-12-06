@@ -700,3 +700,8 @@ The static release workflows offer a `plugin_comments` checkbox, and the OIDC
 publishing regression asserts it beside every other releasable plugin. Comments
 publishes through the same `release.yml` trusted publisher and `first-publication`
 environment as its siblings.
+
+The Design Core 0.15 adoption moves every plugin and the private workspace to
+the published `^0.15.0` release under a one-use reviewed receipt bound to the
+pull request base revision; see
+[Design Core 0.15 adoption](../records/2026-12-07-design-core-015-adoption.md).

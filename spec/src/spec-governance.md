@@ -833,3 +833,8 @@ Ordinary dependency-intake validation MUST require source-policy coverage for
 every external first-party dependency in each active lock importer. Internal
 repository-owned packages remain separate. Selected registry normalization
 MUST preserve metadata for other versions with the same package name.
+
+The Design Core 0.15 adoption moves every plugin and the private workspace to
+the published `^0.15.0` release under a one-use reviewed receipt bound to the
+pull request base revision; see
+[Design Core 0.15 adoption](../records/2026-12-07-design-core-015-adoption.md).

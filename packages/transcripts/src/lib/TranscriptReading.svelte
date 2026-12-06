@@ -709,6 +709,7 @@ import {
           {resolveFileLink}
           {label}
           onSend={persistComments}
+          {replaceBlockText}
           getMessageActions={messageActions}
           bind:commentSend
           bind:searchOpen

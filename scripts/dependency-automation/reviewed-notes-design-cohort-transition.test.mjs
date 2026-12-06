@@ -171,3 +171,65 @@ for (const [name, mutate] of [
     mutate(data);
     assert.throws(() => verifyIntake(data));
   });
+
+const designCoreFixture = JSON.parse(
+  gunzipSync(
+    readFileSync(
+      new URL(
+        "../fixtures/reviewed-design-core-015-transition.json.gz",
+        import.meta.url,
+      ),
+    ),
+  ),
+);
+test("Design Core 0.15 adoption admits its exact reviewed source", () => {
+  const data = structuredClone(designCoreFixture);
+  const saved = structuredClone(data);
+  const facts = verifyIntake(data);
+  assert.equal(
+    facts.manifests["package.json"].devDependencies["@lapismd/design-core"]
+      .version,
+    "0.15.0",
+  );
+  assert.deepEqual(data, saved);
+});
+for (const [name, mutate] of [
+  ["another base", (data) => (data.sourceSha = "d".repeat(40))],
+  ["changed policy", (data) => (data.policyBytes += " ")],
+  ["changed manifest", (data) => (data.files["package.json"] += " ")],
+  ["changed lock", (data) => (data.files["pnpm-lock.yaml"] += " ")],
+  ["changed workspace", (data) => (data.files["pnpm-workspace.yaml"] += " ")],
+  ["extra scope", (data) => data.changedFiles.push("src/unreviewed.ts")],
+  [
+    "ordinary intake",
+    (data) =>
+      (data.changedFiles = data.changedFiles.filter(
+        (p) =>
+          p !==
+          "scripts/dependency-automation/reviewed-notes-design-cohort-transition.mjs",
+      )),
+  ],
+  [
+    "canonical prose",
+    (data) => (data.documents[Object.keys(data.documents)[0]] += "unreviewed"),
+  ],
+  [
+    "canonical baseline",
+    (data) =>
+      (data.baseDocuments[Object.keys(data.baseDocuments)[0]] += "unreviewed"),
+  ],
+  [
+    "another selected minor",
+    (data) => {
+      data.files["package.json"] = data.files["package.json"].replace(
+        "\"@lapismd/design-core\": \"^0.15.0\"",
+        "\"@lapismd/design-core\": \"^0.16.0\"",
+      );
+    },
+  ],
+])
+  test(`Design Core 0.15 adoption rejects ${name}`, () => {
+    const data = structuredClone(designCoreFixture);
+    mutate(data);
+    assert.throws(() => verifyIntake(data));
+  });

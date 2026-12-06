@@ -326,3 +326,7 @@ interaction, accessibility or publication gates.
 The generated registry gallery uses the shared [Registry Media](../../registry-media.md)
 copy bounds and bundled Inter rendering. Its image audit covers every declared
 preview, split, light, and dark variant independently of plugin runtime acceptance.
+
+This plugin consumes the published Design Core 0.15.0 release through its
+declared dependency range; the adoption is recorded in
+[Design Core 0.15 adoption](../../../records/2026-12-07-design-core-015-adoption.md).

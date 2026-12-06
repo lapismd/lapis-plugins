@@ -282,7 +282,11 @@ export function verifyIntake({
         if (
           y.version &&
           (semver.lt(y.version, x.version) ||
-            ![null, "patch"].includes(semver.diff(x.version, y.version)))
+            ![
+              null,
+              "patch",
+              ...(reviewed?.minorSelected ? ["minor"] : []),
+            ].includes(semver.diff(x.version, y.version)))
         )
           fail("only compatible forward patches are supported");
         if (x.declared !== y.declared) {
@@ -290,7 +294,7 @@ export function verifyIntake({
             type === "peerDependencies" ||
             x.declared.startsWith("catalog:") !==
               y.declared.startsWith("catalog:") ||
-            !semver.subset(y.range, x.range)
+            (!semver.subset(y.range, x.range) && !reviewed?.minorSelected)
           )
             fail("unsupported public range or routing change");
           if (!b.private && b.name && type !== "devDependencies")

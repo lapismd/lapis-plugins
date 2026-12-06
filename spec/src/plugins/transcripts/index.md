@@ -124,3 +124,9 @@ same parser as the reading view and returns the saved source revision,
 original timestamps, and UTF-16 source ranges. Pagination and filters apply to
 speaker turns in one saved document. The operations require an enabled
 installation and an explicit grant for the selected vault.
+
+Transcripts uses the published Design Core 0.15.0 Transcript find bar. The
+document and reading views bind its open state so the footer find control and
+the keyboard shortcut share it, and the find bar's replace action is wired to
+the package's block text replacement. See
+[Design Core 0.15 adoption](../../../records/2026-12-07-design-core-015-adoption.md).
