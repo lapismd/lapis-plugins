@@ -14,6 +14,11 @@ const meta = {
         component:
           "A Markdown note in review mode inside the shared workspace shell: an open thread with a reply, a resolved thread and an orphaned comment, loaded from the `.lapis/comments` sidecar.",
       },
+      source: {
+        language: "svelte",
+        type: "code",
+        code: '<script lang="ts">\n  import type { App } from "@lapis-notes/api";\n  import { WorkspaceShell } from "@lapis-notes/workspace";\n  let { app }: { app: App } = $props();\n</script>\n<WorkspaceShell {app} />',
+      },
     },
   },
 } satisfies Meta<typeof ReviewDocument>;
