@@ -211,7 +211,7 @@
   }
   .comments-sidebar-body :global(.ui-transcript-document) {
     padding-block-start: 0.5rem;
-    padding-inline: 0.75rem;
+    padding-inline: 0.75rem 2.25rem;
     padding-block-end: 0.75rem;
   }
   .comments-sidebar-open {

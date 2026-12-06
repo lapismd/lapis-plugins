@@ -383,7 +383,7 @@
   }
   .comments-review :global(.ui-transcript-document) {
     padding-block-start: var(--ui-transcript-hover-clearance, 3rem);
-    padding-inline: 1.25rem;
+    padding-inline: 1.25rem 2.25rem;
     padding-block-end: 1.25rem;
   }
   .comments-review-empty {
