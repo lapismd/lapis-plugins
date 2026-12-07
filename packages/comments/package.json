@@ -1,6 +1,6 @@
 {
   "name": "@lapis-notes/comments",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Review mode with threaded comments for any Markdown note",
   "license": "Apache-2.0",
   "type": "module",
@@ -62,7 +62,7 @@
     "svelte": "^5.0.0"
   },
   "devDependencies": {
-    "@lapis-notes/markdown": "^0.3.3",
+    "@lapis-notes/markdown": "^0.3.4",
     "@sveltejs/package": "^2.5.0",
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@tsconfig/svelte": "^5.0.5",
