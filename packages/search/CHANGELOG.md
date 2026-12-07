@@ -1,5 +1,11 @@
 # Search changelog
 
+## 0.1.19
+
+### Patch Changes
+
+- [#198](https://github.com/lapismd/lapis-plugins/pull/198) [`8c7a85f`](https://github.com/lapismd/lapis-plugins/commit/8c7a85f6a7c9a0793df2e4f6a67c5e5054a98a61) Thanks [@stevejuma](https://github.com/stevejuma)! - Adopt the published Design Core 0.15 release, including its Transcript find bar in Comments and Transcripts.
+
 ## 0.1.18
 
 ### Patch Changes
