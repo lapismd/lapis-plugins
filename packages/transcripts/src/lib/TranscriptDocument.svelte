@@ -37,6 +37,7 @@
     markdown,
     resolveFileLink,
     readerExtensions,
+    replaceBlockText,
     label = "Transcript",
     commentSend = $bindable(idleCommentSend),
     searchOpen = $bindable(false),
@@ -50,6 +51,7 @@
     resolveFileLink?: TranscriptProps["resolveFileLink"];
     readerExtensions?: TranscriptProps["readerExtensions"];
     label?: string;
+    replaceBlockText?: TranscriptProps["replaceBlockText"];
     searchOpen?: boolean;
     onSend?: (
       snapshot: TranscriptSubmission,
@@ -95,10 +97,6 @@
   <CommentQueue state={comments} />
 {/snippet}
 
-{#snippet findField()}
-  <input class="transcript-find" type="text" aria-label="Find" />
-{/snippet}
-
 <Transcript
   {items}
   {markdown}
@@ -109,7 +107,8 @@
   view="document"
   scrollButton={true}
   label={label}
-  beforeItems={searchOpen ? findField : undefined}
+  {replaceBlockText}
+  bind:searchOpen
   logLabel="Transcript turns"
   afterItems={comments.pending.length > 0 ? queuedSection : undefined}
 >

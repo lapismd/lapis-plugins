@@ -116,6 +116,67 @@ const localizationReceipt = {
   ],
 };
 
+// Reviewed Design Core 0.13 to 0.15 minor adoption. Populated once the
+// complete candidate is assembled; `minorSelected` admits this single minor.
+const designCore015Receipt = {
+  minorSelected: true,
+  sourceSha: "7deee986e3bfe6e437782a54ac314fb78e2420ae",
+  policy: "bfc6c718215bbc6996345b9d9b1a50d99fef527260aa3eecd731786d6dbcaeaf",
+  before: {
+    "package.json": "096f2cdbb409f6bce5b617e8f1e3c45c57332a52a2bfb1b829e3fb3abf6ef53d",
+    "pnpm-workspace.yaml": "9c145a529ca77d7d3470d2dd5145e92f49dc34bdec0052abf588e5e13ee3ff06",
+    "pnpm-lock.yaml": "d5c5382b37f79c7091eca1c248a2e3818a8e92ce8b0aed70fa750e2d4d2e6755"
+  },
+  after: {
+    "package.json": "6f9567be59850323712c1d364f41317b82252c7570644f45f5592c3a7a735e13",
+    "pnpm-workspace.yaml": "9c145a529ca77d7d3470d2dd5145e92f49dc34bdec0052abf588e5e13ee3ff06",
+    "pnpm-lock.yaml": "d009fb74732a9cdc23ff5e893d6551dc0e2f50349ebc284923e59cb674a39b19"
+  },
+  baseDocuments: "f267ba30bc149d26d5006b3ffd1e16e6923f41bd2ede7cd302f18eecb0168dee",
+  documents: "3196c2971bede81afeac5ec7c3bc56a3b2ad482c1fc5bacba3cb1d38f86f62c7",
+  paths: [
+    ".changeset/lapis-dependencies-d5c0a1e2b7f4.md",
+    "package.json",
+    "packages/bases/package.json",
+    "packages/bookmarks/package.json",
+    "packages/canvas/package.json",
+    "packages/comments/package.json",
+    "packages/comments/src/lib/ReviewTranscript.svelte",
+    "packages/comments/src/lib/find-matches.test.ts",
+    "packages/comments/src/lib/find-matches.ts",
+    "packages/csv/package.json",
+    "packages/graph/package.json",
+    "packages/history/package.json",
+    "packages/markdown/package.json",
+    "packages/search/package.json",
+    "packages/source-editor/package.json",
+    "packages/transcripts/package.json",
+    "packages/transcripts/src/lib/TranscriptDocument.svelte",
+    "packages/transcripts/src/lib/TranscriptReading.svelte",
+    "pnpm-lock.yaml",
+    "scripts/dependency-automation/reviewed-notes-design-cohort-transition.mjs",
+    "scripts/dependency-automation/reviewed-notes-design-cohort-transition.test.mjs",
+    "scripts/dependency-automation/workspace-intake.mjs",
+    "scripts/fixtures/reviewed-design-core-015-transition.json.gz",
+    "spec/records/2026-12-07-design-core-015-adoption.md",
+    "spec/src/dependency-intake.md",
+    "spec/src/distribution.md",
+    "spec/src/native-services.md",
+    "spec/src/plugins/bases/index.md",
+    "spec/src/plugins/bookmarks/index.md",
+    "spec/src/plugins/canvas/index.md",
+    "spec/src/plugins/comments/index.md",
+    "spec/src/plugins/csv/index.md",
+    "spec/src/plugins/graph/index.md",
+    "spec/src/plugins/history/index.md",
+    "spec/src/plugins/markdown/index.md",
+    "spec/src/plugins/search/index.md",
+    "spec/src/plugins/source-editor/index.md",
+    "spec/src/plugins/transcripts/index.md",
+    "spec/src/spec-governance.md"
+  ],
+};
+
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
 export function reviewedNotesDesignCohortTransition(data) {
@@ -128,7 +189,7 @@ export function reviewedNotesDesignCohortTransition(data) {
   const fail = () => {
     throw Error("Reviewed Notes and Design cohort transition binding mismatch");
   };
-  const receipt = [originalReceipt, localizationReceipt].find(
+  const receipt = [originalReceipt, localizationReceipt, designCore015Receipt].find(
     (entry) => entry.sourceSha === data.sourceSha,
   );
   if (
@@ -158,5 +219,9 @@ export function reviewedNotesDesignCohortTransition(data) {
     hash(JSON.stringify(data.documents)) !== receipt.documents
   )
     fail();
-  return { paths: receipt.paths, notesDesignCohortTransition: true };
+  return {
+    paths: receipt.paths,
+    notesDesignCohortTransition: true,
+    minorSelected: receipt.minorSelected === true,
+  };
 }
