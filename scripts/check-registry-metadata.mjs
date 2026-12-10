@@ -214,59 +214,48 @@ async function validateAppearance(directory, packageRoot, appearance) {
       `${directory}: appearance.accent must be a six-digit hex colour`,
     );
   }
-  const { logo } = appearance;
-  if (logo === undefined) return;
-  if (
-    !logo ||
-    typeof logo !== "object" ||
-    Array.isArray(logo) ||
-    Object.keys(logo).some((key) => !["alt", "path", "images"].includes(key)) ||
-    (logo.path === undefined && logo.images === undefined) ||
-    typeof logo.alt !== "string" ||
-    !logo.alt.trim() ||
-    logo.alt.length > 120
-  ) {
-    findings.push(
-      `${directory}: appearance.logo requires bounded alt text and a path or image variants`,
-    );
-    return;
-  }
-  const paths = logo.path === undefined ? [] : [logo.path];
-  if (logo.images !== undefined) {
+  if (appearance.logo !== undefined) {
+    const logo = appearance.logo;
+    const images = logo?.images;
     if (
-      !logo.images ||
-      typeof logo.images !== "object" ||
-      Array.isArray(logo.images) ||
-      !Object.keys(logo.images).length
+      !logo ||
+      typeof logo !== "object" ||
+      Array.isArray(logo) ||
+      Object.keys(logo).some((key) => !["images", "alt"].includes(key)) ||
+      typeof logo.alt !== "string" ||
+      !logo.alt.trim() ||
+      logo.alt.length > 120 ||
+      !images ||
+      typeof images !== "object" ||
+      Array.isArray(images) ||
+      Object.keys(images).length !== 2 ||
+      !["light", "dark"].every((variant) => variant in images)
     ) {
       findings.push(
-        `${directory}: appearance.logo.images must contain at least one variant`,
+        `${directory}: appearance.logo must contain bounded alt text and light and dark images only`,
       );
       return;
     }
-    for (const [variant, reference] of Object.entries(logo.images)) {
+    for (const variant of ["light", "dark"]) {
+      const reference = images[variant];
       if (
-        !["light", "dark", "preview", "full"].includes(variant) ||
         !reference ||
         typeof reference !== "object" ||
-        !Object.hasOwn(reference, "path") ||
+        Array.isArray(reference) ||
         Object.keys(reference).length !== 1
       ) {
-        findings.push(`${directory}: invalid logo variant ${variant}`);
+        findings.push(`${directory}: ${variant} logo must contain a path only`);
         continue;
       }
-      paths.push(reference.path);
+      await validateImage(directory, packageRoot, reference.path, {
+        label: `${variant} logo`,
+        maxBytes: maxLogoBytes,
+        allowSvg: true,
+        dimensions: ({ width, height }) =>
+          width === height && width >= 64 && width <= 1024,
+        dimensionsMessage: "must be square and between 64 and 1024 pixels",
+      });
     }
-  }
-  for (const relativePath of paths) {
-    await validateImage(directory, packageRoot, relativePath, {
-      label: "logo",
-      maxBytes: maxLogoBytes,
-      allowSvg: true,
-      dimensions: ({ width, height }) =>
-        width === height && width >= 64 && width <= 1024,
-      dimensionsMessage: "must be square and between 64 and 1024 pixels",
-    });
   }
 }
 

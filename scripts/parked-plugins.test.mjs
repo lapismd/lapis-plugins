@@ -158,6 +158,8 @@ test("Sync registry media is selected independently of install and release workf
     "utf8"
   );
   assert.match(audit, /for \(const plugin of registryMediaPlugins\)/);
+  assert.match(audit, /light and dark images only/);
+  assert.doesNotMatch(audit, /appearance\.logo\.path/);
   const metadata = JSON.parse(
     await readFile(
       new URL("../packages/sync/registry.json", import.meta.url),
