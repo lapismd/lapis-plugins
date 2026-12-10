@@ -470,3 +470,6 @@ The Design Core 0.15 adoption moves every plugin and the private workspace to
 the published `^0.15.0` release under a one-use reviewed receipt bound to the
 pull request base revision; see
 [Design Core 0.15 adoption](../records/2026-12-07-design-core-015-adoption.md).
+
+LP-SPEC-066 changes only the registry metadata audit; it adds no native service
+or host behavior.
