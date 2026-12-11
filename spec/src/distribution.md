@@ -1,3 +1,9 @@
+For LP-SPEC-013, signed archive entries MUST be sorted globally by complete
+relative path using the same comparison as the signed manifest. Directory walk
+order is insufficient when a directory and a hyphenated sibling share a prefix.
+The signed manifest stays first; nested native files and metadata retain exact
+hash, size and deterministic reproduction checks.
+
 # Distribution and Releases
 
 LP-SPEC-002 keeps the stable registry dependency contract in the single bounded
