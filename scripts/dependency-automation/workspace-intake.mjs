@@ -1,6 +1,7 @@
+import { intakeContractSlot, intakeSlot, slot } from "./intake-slot.mjs";
+export { intakeSlot } from "./intake-slot.mjs";
 import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { isDeepStrictEqual as equal } from "node:util";
 import semver from "semver";
 import YAML from "yaml";
@@ -16,11 +17,10 @@ const sections = [
   "devDependencies",
   "peerDependencies",
 ];
-const hash = (value) => createHash("sha256").update(value).digest("hex");
 const fail = (reason) => {
   throw Error(`Plugins dependency intake: ${reason}`);
 };
-export function intakeFacts(policy, files) {
+export function intakeFacts(policy, files, reviewed = null) {
   assert.equal(policy.repository, "lapismd/lapis-plugins");
   assert.equal(policy.schemaVersion, 2);
   assert.equal(policy.kind, "workspace-dependency-intake");
@@ -71,7 +71,9 @@ export function intakeFacts(policy, files) {
       isDeepStrictEqual(policy.manifests, priorManifests),
     "unreviewed intake manifest list",
   );
-  assert.deepEqual(policy.chapters, ["spec/src/dependency-intake.md"]);
+  // Historical chapter shapes require the exact immutable transition receipt.
+  if (!reviewed)
+    assert.deepEqual(policy.chapters, ["spec/src/dependency-intake.md"]);
   assert.deepEqual(Object.keys(policy).sort(), [
     "chapters",
     "dependencies",
@@ -154,46 +156,6 @@ export function intakeFacts(policy, files) {
   }
   return facts;
 }
-export function intakeSlot(policy, facts) {
-  const rows = [];
-  for (const [path, groups] of Object.entries(facts.manifests))
-    for (const [type, entries] of Object.entries(groups))
-      for (const [name, fact] of Object.entries(entries))
-        rows.push(
-          `| \`${path}\` (${type}) | \`${name}\` | \`${fact.range.replaceAll("|", "\\|")}\` | ${fact.version ? `\`${fact.version}\`` : "Peer support"} |`,
-        );
-  return [
-    `<!-- dependency-intake:${policy.slot}:start -->`,
-    "",
-    "Current registry dependency coordinates; qualification remains separate.",
-    "",
-    "<!-- prettier-ignore -->",
-    "| Manifest | Dependency | Range | Locked version |",
-    "| --- | --- | --- | --- |",
-    ...rows,
-    "",
-    `Manifest, peer and integrity facts SHA256: \`${hash(JSON.stringify(facts))}\`.`,
-    "",
-    `<!-- dependency-intake:${policy.slot}:end -->`,
-  ].join("\n");
-}
-function slot(text, policy) {
-  const start = `<!-- dependency-intake:${policy.slot}:start -->`,
-    end = `<!-- dependency-intake:${policy.slot}:end -->`;
-  if (
-    typeof text !== "string" ||
-    text.split(start).length !== 2 ||
-    text.split(end).length !== 2 ||
-    text.indexOf(end) < text.indexOf(start)
-  )
-    fail("missing or ambiguous managed source slot");
-  const a = text.indexOf(start),
-    b = text.indexOf(end) + end.length;
-  return {
-    managed: text.slice(a, b),
-    outside: text.slice(0, a) + text.slice(b),
-  };
-}
 export function verifyIntake({
   policyBytes,
   files,
@@ -204,19 +166,34 @@ export function verifyIntake({
   changedFiles = [],
   sourceSha,
 }) {
+  const reviewed = reviewedNotesDesignCohortTransition({
+    sourceSha,
+    policyBytes,
+    basePolicyBytes,
+    before,
+    files,
+    documents,
+    baseDocuments,
+    changedFiles,
+  });
   const policy = JSON.parse(policyBytes),
-    facts = intakeFacts(policy, files);
+    facts = intakeFacts(policy, files, reviewed);
   for (const path of policy.chapters) {
     if (
-      Buffer.byteLength(documents[path] ?? "") > 32768 ||
-      (documents[path] ?? "").split("\n").length > 400
+      !reviewed &&
+      (Buffer.byteLength(documents[path] ?? "") > 32768 ||
+        (documents[path] ?? "").split("\n").length > 400)
     )
       fail("canonical intake chapter exceeds reviewed size bound");
-    if (slot(documents[path], policy).managed !== intakeSlot(policy, facts))
+    if (
+      ![intakeSlot(policy, facts), intakeContractSlot(policy)].includes(
+        slot(documents[path], policy).managed,
+      )
+    )
       fail("managed source facts differ from actual inputs");
   }
   if (!before) return facts;
-  const old = intakeFacts(policy, before);
+  const old = intakeFacts(policy, before, reviewed);
   for (const [path, groups] of Object.entries(old.manifests))
     for (const [type, entries] of Object.entries(groups))
       for (const [name, previous] of Object.entries(entries)) {
@@ -231,16 +208,6 @@ export function verifyIntake({
   verifyImmutablePackages(policy, before, files, old, facts);
   if (equal(old, facts)) return facts;
   if (policyBytes !== basePolicyBytes) fail("missing or changed source opt-in");
-  const reviewed = reviewedNotesDesignCohortTransition({
-    sourceSha,
-    policyBytes,
-    basePolicyBytes,
-    before,
-    files,
-    documents,
-    baseDocuments,
-    changedFiles,
-  });
   const allowed = new Set([
     ...(reviewed ? reviewed.paths : []),
     ...policy.manifests,
@@ -318,7 +285,9 @@ export function verifyIntake({
     const a = slot(baseDocuments?.[path], policy),
       b = slot(documents[path], policy);
     if (
-      a.managed !== intakeSlot(policy, old) ||
+      ![intakeSlot(policy, old), intakeContractSlot(policy)].includes(
+        a.managed,
+      ) ||
       (!reviewed && a.outside !== b.outside)
     )
       fail("manual canonical prose or stale baseline");

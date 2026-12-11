@@ -1,6 +1,18 @@
 # Specification Governance
 
-LP-SPEC-002 keeps registry dependency coordinates in the single bounded
+Historical dependency chapter shapes MAY be replayed only after their exact
+immutable source receipt validates policy, source, files, chapter bytes and
+complete paths. That read-only replay preserves its exact historical chapter
+shape and size; it grants no current chapter-writing authority. Ordinary intake
+MUST require the current canonical owner and its 400-line/32768-byte bound.
+
+Existing dependency version updates and lockfile refreshes MAY omit canonical
+edits for every author on PRs and main. Complete before/after content determines
+the exemption; implementation, scripts, identities and dependency scope changes
+retain mapped requirements. Functional, audit, packaging and release gates remain
+required. Manifests and lockfiles own current versions.
+
+LP-SPEC-002 keeps the registry dependency contract in the single bounded
 `spec/src/dependency-intake.md` owner. Authored plugin requirements remain in
 their existing chapters. The independent source guard preserves direct package
 versions, all first-party peer identities and metadata while allowing third-party
@@ -305,15 +317,15 @@ The Sync Settings layout regression is qualified against released Design Core
 
 ## Requirements
 
-| ID          | Requirement                                                                                                                                                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LP-SPEC-001 | `spec/src` MUST remain the canonical specification for this repository and MUST build with mdBook.                                                                                                                              |
-| LP-SPEC-002 | Protected package, Storybook, release, validation, and CI changes MUST update an owning canonical chapter and exactly its verification row in the same Jujutsu change, including scheduled Registry-head renewal tooling.       |
-| LP-SPEC-003 | Every normative requirement ID MUST be unique and MUST have exactly one verification row with concrete evidence.                                                                                                                |
-| LP-SPEC-004 | Plugin behavior and plugin-owned Storybook verification MUST live in this repository. Framework profiles, installation UI, host persistence, Safe Mode, Workspace Trust, and signature policy MUST remain owned by Lapis Notes. |
-| LP-SPEC-005 | File Explorer MUST remain framework-owned in `lapis-notes`; this repository MUST NOT publish or specify it as one of the extracted plugins.                                                                                     |
-| LP-SPEC-006 | The repository MUST use one root Storybook that discovers package-owned stories and applies one addon, theme, accessibility, visual-validation, and dependency-optimization policy. It MUST NOT create a Storybook per package. |
-| LP-SPEC-007 | Tracked agent guidance MUST require explicit or context-owned App access, reject `globalThis.app`, preserve unrelated work, isolate parallel work in `jj workspace add` rather than Git worktrees, and commit verified slices with Jujutsu.                                                            |
+| ID          | Requirement                                                                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LP-SPEC-001 | `spec/src` MUST remain the canonical specification for this repository and MUST build with mdBook.                                                                                                                                          |
+| LP-SPEC-002 | Protected package, Storybook, release, validation, and CI changes MUST update an owning canonical chapter and exactly its verification row in the same Jujutsu change, including scheduled Registry-head renewal tooling.                   |
+| LP-SPEC-003 | Every normative requirement ID MUST be unique and MUST have exactly one verification row with concrete evidence.                                                                                                                            |
+| LP-SPEC-004 | Plugin behavior and plugin-owned Storybook verification MUST live in this repository. Framework profiles, installation UI, host persistence, Safe Mode, Workspace Trust, and signature policy MUST remain owned by Lapis Notes.             |
+| LP-SPEC-005 | File Explorer MUST remain framework-owned in `lapis-notes`; this repository MUST NOT publish or specify it as one of the extracted plugins.                                                                                                 |
+| LP-SPEC-006 | The repository MUST use one root Storybook that discovers package-owned stories and applies one addon, theme, accessibility, visual-validation, and dependency-optimization policy. It MUST NOT create a Storybook per package.             |
+| LP-SPEC-007 | Tracked agent guidance MUST require explicit or context-owned App access, reject `globalThis.app`, preserve unrelated work, isolate parallel work in `jj workspace add` rather than Git worktrees, and commit verified slices with Jujutsu. |
 
 The specification-first map assigns each `packages/<name>` tree to its matching
 `spec/src/plugins/<name>` chapter. Markdown panel and story changes additionally

@@ -1,6 +1,6 @@
 # Native first-party plugin services
 
-LP-SPEC-002 keeps registry dependency coordinates in the single bounded
+LP-SPEC-002 keeps the stable registry dependency contract in the single bounded
 `spec/src/dependency-intake.md` owner. Authored plugin requirements remain in
 their existing chapters. The independent source guard preserves direct package
 versions, all first-party peer identities and metadata while allowing third-party
@@ -11,7 +11,7 @@ The native plugin browser can display catalog icons using verified registry imag
 
 The native host can verify declared skill files from a vault installation without executing its renderer or acquiring a plugin service grant.
 
-Current registry coordinates are maintained in [First-party dependency intake](dependency-intake.md).
+Current registry coordinates are verified from manifests and lockfiles under [First-party dependency intake](dependency-intake.md); routine version updates do not rewrite canonical contracts.
 
 LP-SPEC-016's shared version-runtime guard operates only in releasable package
 version preparation before the writer App token. Its qualified Node24 recipe
