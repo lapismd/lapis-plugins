@@ -94,6 +94,7 @@ export default defineConfig(tableRequirements(), {
       plainTextLanguages: [],
     },
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
       canonicalPattern:
         "^spec/src/(?!SUMMARY\\.md$|(?:native-)?verification\\.md$).+\\.md$",
