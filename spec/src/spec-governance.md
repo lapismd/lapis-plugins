@@ -1,5 +1,7 @@
 LP-SPEC-013 archive qualification MUST include a directory beside a hyphenated sibling with the same prefix. It MUST compare the complete extracted order with the signed manifest, verify its signature and reproduce identical bytes before publication.
 
+For LP-SPEC-002, the live dependency-intake regression MUST derive its expected SDK version from the installed package. Fixed fixture versions retain their negative transition coverage. This one-time test repair is distinct from later manifest/lock-only dependency adoption.
+
 # Specification Governance
 
 Historical dependency chapter shapes MAY be replayed only after their exact

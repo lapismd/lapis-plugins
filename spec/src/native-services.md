@@ -1,5 +1,7 @@
 Native service payloads admitted by LP-SPEC-013 MUST keep their complete native-file closure in the same global path order as sibling provider metadata. Archive verification MUST retain every signed native byte; ordering does not alter host module or service admission.
 
+LP-SPEC-002 source bootstrap qualification MUST compare the frozen importer’s resolved specification SDK with the installed SDK package, independently of synthetic fixture versions. A live version literal MUST NOT block otherwise valid dependency adoption.
+
 # Native first-party plugin services
 
 LP-SPEC-002 keeps the stable registry dependency contract in the single bounded

@@ -4,6 +4,8 @@ order is insufficient when a directory and a hyphenated sibling share a prefix.
 The signed manifest stays first; nested native files and metadata retain exact
 hash, size and deterministic reproduction checks.
 
+LP-SPEC-002 source bootstrap qualification MUST compare the frozen importer’s resolved specification SDK with the installed SDK package, independently of synthetic fixture versions. A live version literal MUST NOT block otherwise valid dependency adoption.
+
 # Distribution and Releases
 
 LP-SPEC-002 keeps the stable registry dependency contract in the single bounded
