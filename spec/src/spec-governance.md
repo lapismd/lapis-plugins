@@ -1,3 +1,5 @@
+LP-SPEC-013 archive qualification MUST include a directory beside a hyphenated sibling with the same prefix. It MUST compare the complete extracted order with the signed manifest, verify its signature and reproduce identical bytes before publication.
+
 # Specification Governance
 
 Historical dependency chapter shapes MAY be replayed only after their exact
