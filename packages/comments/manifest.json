@@ -42,6 +42,105 @@
           "requiresReloadOnUpdate": false
         }
       }
+    },
+    "contributes": {
+      "workflowTriggers": [
+        {
+          "id": "comments.added",
+          "title": "Comment added",
+          "description": "A comment or reply was added to a note.",
+          "source": {
+            "glob": ".lapis/comments/*.json"
+          },
+          "rule": {
+            "kind": "array-item-added",
+            "path": "comments[]",
+            "key": "id"
+          },
+          "payload": {
+            "notePath": {
+              "from": "$doc.path",
+              "type": "string"
+            },
+            "threadId": {
+              "from": "$item.threadId",
+              "type": "string"
+            },
+            "commentId": {
+              "from": "$item.id",
+              "type": "string"
+            },
+            "authorId": {
+              "from": "$item.authorId",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "comments.resolved",
+          "title": "Comment resolved",
+          "description": "A comment's thread was resolved.",
+          "source": {
+            "glob": ".lapis/comments/*.json"
+          },
+          "rule": {
+            "kind": "field-changed",
+            "path": "comments[]",
+            "key": "id",
+            "field": "resolved",
+            "to": true
+          },
+          "payload": {
+            "notePath": {
+              "from": "$doc.path",
+              "type": "string"
+            },
+            "threadId": {
+              "from": "$item.threadId",
+              "type": "string"
+            },
+            "commentId": {
+              "from": "$item.id",
+              "type": "string"
+            },
+            "authorId": {
+              "from": "$item.authorId",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "id": "comments.deleted",
+          "title": "Comment deleted",
+          "description": "A comment was removed from a note.",
+          "source": {
+            "glob": ".lapis/comments/*.json"
+          },
+          "rule": {
+            "kind": "array-item-removed",
+            "path": "comments[]",
+            "key": "id"
+          },
+          "payload": {
+            "notePath": {
+              "from": "$doc.path",
+              "type": "string"
+            },
+            "threadId": {
+              "from": "$item.threadId",
+              "type": "string"
+            },
+            "commentId": {
+              "from": "$item.id",
+              "type": "string"
+            },
+            "authorId": {
+              "from": "$item.authorId",
+              "type": "string"
+            }
+          }
+        }
+      ]
     }
   }
 }

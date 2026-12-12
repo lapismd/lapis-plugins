@@ -10,9 +10,9 @@
   },
   "files": {
     "scripts/version-public-packages.mjs": "423d4628b2932f7c9bf4f498e145d4e69a80b8216e5ab1799597b26587968eb2",
-    "scripts/sync-package-metadata.mjs": "a3e4f61c92cec0ad91c51a146557efe6e12eb9d82af39f033327e4c669ea76fc",
+    "scripts/sync-package-metadata.mjs": "d2253d2a6f9d4938df4f05ce4c8384b85c40696574f8ac0c1fa8355373877bf8",
     "scripts/sync-package-docs.mjs": "3e74154de46c590862541b10347525756a5d37e15f77706269b94f497910bd8e",
-    "scripts/package-catalog.mjs": "08c489b588de559110437eac695b2a57675453b9ccdadbdd59f5f08765c31841",
+    "scripts/package-catalog.mjs": "543826a05c13d72da18222ed2cffe70dcf13e1c648b9c6f92f2a0051718f8230",
     "scripts/plugin-skill-assets.mjs": "3305bbf5fa3c990f9fb743c343e3b7c8fb1df1e61f425a57d1193b852d0e1151",
     "scripts/lib/svelte-runtime-contract.mjs": "4481d4341943902b0ec290b3d1e0939c8a8f049d78d664a126253388d65bcbfd",
     "scripts/lib/runtime-host-modules.mjs": "b68cce6541ada1ff78f82e3162635e2caca992dffccbd9302e8301c26664e120",

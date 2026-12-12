@@ -258,7 +258,7 @@ export function verifyIntake({
           fail("only compatible forward patches are supported");
         if (x.declared !== y.declared) {
           if (
-            type === "peerDependencies" ||
+            (type === "peerDependencies" && !reviewed?.peersSelected) ||
             x.declared.startsWith("catalog:") !==
               y.declared.startsWith("catalog:") ||
             (!semver.subset(y.range, x.range) && !reviewed?.minorSelected)

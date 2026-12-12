@@ -714,3 +714,8 @@ The Design Core 0.15 adoption moves every plugin and the private workspace to
 the published `^0.15.0` release under a one-use reviewed receipt bound to the
 pull request base revision; see
 [Design Core 0.15 adoption](../records/2026-12-07-design-core-015-adoption.md).
+
+The API 0.13 adoption moves the private workspace to the published
+`@lapis-notes/api` `^0.13.0` host and raises the Comments API peer for workflow
+triggers under a one-use reviewed receipt bound to the pull request base
+revision; see [API 0.13 adoption](../records/2026-12-12-api-013-adoption.md).

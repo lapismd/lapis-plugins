@@ -200,9 +200,63 @@ export function setThreadResolved(
   });
 }
 
+export type CommentEventType = "add" | "edit" | "resolve" | "delete";
+
+/** One change to a stored comment, emitted after it was persisted. */
+export interface CommentEvent {
+  type: CommentEventType;
+  notePath: string;
+  threadId: string;
+  commentId: string;
+  authorId: string;
+  /** The comment after the change, or as it was before a delete. */
+  comment: StoredComment;
+}
+
+/**
+ * Derive events from two states of one note's comments. A comment that is
+ * only re-versioned, or reopened, produces no event.
+ */
+export function diffCommentEvents(
+  notePath: string,
+  before: readonly StoredComment[],
+  after: readonly StoredComment[]
+): CommentEvent[] {
+  const events: CommentEvent[] = [];
+  const event = (
+    type: CommentEventType,
+    comment: StoredComment
+  ): CommentEvent => ({
+    type,
+    notePath,
+    threadId: comment.threadId,
+    commentId: comment.id,
+    authorId: comment.authorId,
+    comment,
+  });
+  const previous = new Map(before.map((comment) => [comment.id, comment]));
+  const present = new Set(after.map((comment) => comment.id));
+  for (const comment of after) {
+    const old = previous.get(comment.id);
+    if (!old) {
+      events.push(event("add", comment));
+      continue;
+    }
+    if (old.text !== comment.text) events.push(event("edit", comment));
+    if (!old.resolved && comment.resolved) {
+      events.push(event("resolve", comment));
+    }
+  }
+  for (const comment of before) {
+    if (!present.has(comment.id)) events.push(event("delete", comment));
+  }
+  return events;
+}
+
 export class CommentStore {
   private readonly queues = new Map<string, Promise<unknown>>();
   private readonly listeners = new Set<(notePath: string) => void>();
+  private readonly eventListeners = new Set<(event: CommentEvent) => void>();
 
   constructor(private readonly fs: CommentFileSystem) {}
 
@@ -210,6 +264,24 @@ export class CommentStore {
   subscribe(listener: (notePath: string) => void): () => void {
     this.listeners.add(listener);
     return () => void this.listeners.delete(listener);
+  }
+
+  /** Called once per comment change after the sidecar was written. */
+  subscribeEvents(listener: (event: CommentEvent) => void): () => void {
+    this.eventListeners.add(listener);
+    return () => void this.eventListeners.delete(listener);
+  }
+
+  private emit(events: readonly CommentEvent[]): void {
+    for (const event of events) {
+      for (const listener of [...this.eventListeners]) {
+        try {
+          listener(event);
+        } catch {
+          // A faulty listener must not break persistence.
+        }
+      }
+    }
   }
 
   private notify(notePath: string): void {
@@ -233,19 +305,22 @@ export class CommentStore {
     notePath: string,
     comments: readonly StoredComment[]
   ): Promise<void> {
-    await this.enqueue(notePath, async () => {
+    const events = await this.enqueue(notePath, async () => {
       const target = await commentFilePath(notePath);
+      const before = (await this.read(target))?.comments ?? [];
       if (comments.length === 0) {
         if (await this.fs.exists(target)) await this.fs.remove(target);
-        return;
+      } else {
+        await this.write(target, {
+          version: COMMENT_FILE_VERSION,
+          path: notePath,
+          comments: [...comments],
+        });
       }
-      await this.write(target, {
-        version: COMMENT_FILE_VERSION,
-        path: notePath,
-        comments: [...comments],
-      });
+      return diffCommentEvents(notePath, before, comments);
     });
     this.notify(notePath);
+    this.emit(events);
   }
 
   /** Read-modify-write under the per-note queue. */
@@ -255,7 +330,8 @@ export class CommentStore {
   ): Promise<StoredComment[]> {
     return this.enqueue(notePath, async () => {
       const target = await commentFilePath(notePath);
-      const next = change((await this.read(target))?.comments ?? []);
+      const before = (await this.read(target))?.comments ?? [];
+      const next = change(before);
       if (next.length === 0) {
         if (await this.fs.exists(target)) await this.fs.remove(target);
       } else {
@@ -265,9 +341,10 @@ export class CommentStore {
           comments: next,
         });
       }
-      return next;
-    }).then((next) => {
+      return { next, events: diffCommentEvents(notePath, before, next) };
+    }).then(({ next, events }) => {
       this.notify(notePath);
+      this.emit(events);
       return next;
     });
   }
@@ -291,11 +368,14 @@ export class CommentStore {
   }
 
   async remove(notePath: string): Promise<void> {
-    await this.enqueue(notePath, async () => {
+    const events = await this.enqueue(notePath, async () => {
       const target = await commentFilePath(notePath);
+      const before = (await this.read(target))?.comments ?? [];
       if (await this.fs.exists(target)) await this.fs.remove(target);
+      return diffCommentEvents(notePath, before, []);
     });
     this.notify(notePath);
+    this.emit(events);
   }
 
   private async read(target: string): Promise<CommentFile | null> {

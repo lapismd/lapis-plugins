@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   frameworkPackageVersions,
+  pluginFrameworkPeerVersions,
   pluginPackages,
   sharedEditorHostModules,
 } from "./package-catalog.mjs";
@@ -644,7 +645,9 @@ function normalizeDependencies(dependencies, plugin) {
     const canvasApi = plugin === "canvas" && name === "@lapis-notes/api";
     normalized[name] = canvasApi
       ? "^0.2.4 || ^0.4.0 || ^0.6.0"
-      : (frameworkPackageVersions.get(name) ?? version);
+      : (pluginFrameworkPeerVersions.get(plugin)?.get(name) ??
+        frameworkPackageVersions.get(name) ??
+        version);
   }
   return normalized;
 }
