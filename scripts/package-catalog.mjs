@@ -162,6 +162,12 @@ export const frameworkPackageVersions = new Map([
   ["@lapis-notes/workspace", "^0.3.0 || ^0.4.1"],
 ]);
 
+// Plugins that need a newer API host than the shared catalog admits, keyed by
+// plugin directory. Comments declares workflow triggers (API 0.13).
+export const pluginFrameworkPeerVersions = new Map([
+  ["comments", new Map([["@lapis-notes/api", "^0.2.0 || ^0.4.0 || ^0.6.0 || ^0.13.0"]])],
+]);
+
 // These editor runtimes exchange class instances, facets and parser node props
 // with API editor helpers. Grammar packages remain plugin-local bundles.
 export const sharedEditorHostModules = new Map([

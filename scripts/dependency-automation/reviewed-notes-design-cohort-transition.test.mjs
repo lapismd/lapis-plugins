@@ -233,3 +233,55 @@ for (const [name, mutate] of [
     mutate(data);
     assert.throws(() => verifyIntake(data));
   });
+
+const api013Fixture = JSON.parse(
+  gunzipSync(
+    readFileSync(
+      new URL(
+        "../fixtures/reviewed-api-013-transition.json.gz",
+        import.meta.url,
+      ),
+    ),
+  ),
+);
+test("API 0.13 adoption admits its exact reviewed source", () => {
+  const data = structuredClone(api013Fixture);
+  const saved = structuredClone(data);
+  const facts = verifyIntake(data);
+  assert.equal(
+    facts.manifests["package.json"].devDependencies["@lapis-notes/api"].version
+      .split(".")
+      .slice(0, 2)
+      .join("."),
+    "0.13",
+  );
+  assert.equal(
+    facts.manifests["packages/comments/package.json"].peerDependencies[
+      "@lapis-notes/api"
+    ].declared,
+    "^0.2.0 || ^0.4.0 || ^0.6.0 || ^0.13.0",
+  );
+  assert.deepEqual(data, saved);
+});
+for (const [name, mutate] of [
+  ["another base", (data) => (data.sourceSha = "c".repeat(40))],
+  ["changed policy", (data) => (data.policyBytes += " ")],
+  ["changed manifest", (data) => (data.files["package.json"] += " ")],
+  ["changed lock", (data) => (data.files["pnpm-lock.yaml"] += " ")],
+  ["changed workspace", (data) => (data.files["pnpm-workspace.yaml"] += " ")],
+  ["extra scope", (data) => data.changedFiles.push("src/unreviewed.ts")],
+  [
+    "ordinary intake",
+    (data) =>
+      (data.changedFiles = data.changedFiles.filter(
+        (p) =>
+          p !==
+          "scripts/dependency-automation/reviewed-notes-design-cohort-transition.mjs",
+      )),
+  ],
+])
+  test(`API 0.13 adoption rejects ${name}`, () => {
+    const data = structuredClone(api013Fixture);
+    mutate(data);
+    assert.throws(() => verifyIntake(data));
+  });

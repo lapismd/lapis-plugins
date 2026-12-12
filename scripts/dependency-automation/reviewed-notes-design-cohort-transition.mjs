@@ -177,6 +177,52 @@ const designCore015Receipt = {
   ],
 };
 
+// Reviewed API 0.13 host adoption: the workspace moves to the published
+// `@lapis-notes/api` ^0.13.0 and Comments raises its API peer for workflow
+// triggers. Populated by the receipt generator once the candidate is complete.
+const api013Receipt = {
+  minorSelected: true,
+  peersSelected: true,
+  sourceSha: "c178b3642b52043d7dd73c4197cfd82a6dcaac19",
+  policy: "bfc6c718215bbc6996345b9d9b1a50d99fef527260aa3eecd731786d6dbcaeaf",
+  before: {
+    "package.json": "c1c53f9cff47cc5c629a3ded4ebc3953364df501c53d668fb1def1634650ae27",
+    "pnpm-workspace.yaml": "9c145a529ca77d7d3470d2dd5145e92f49dc34bdec0052abf588e5e13ee3ff06",
+    "pnpm-lock.yaml": "f0ce7cf86f2f33b55b6d4492f04c2077fcf1047c6f3c9daade57b3a444a49fb4"
+  },
+  after: {
+    "package.json": "073db5b4c32de56499e3408ab4fa90e92a3ae316de899a333dd76ce5a686a3d0",
+    "pnpm-workspace.yaml": "9c145a529ca77d7d3470d2dd5145e92f49dc34bdec0052abf588e5e13ee3ff06",
+    "pnpm-lock.yaml": "0c3627dae1f76e4f006c96c03255af8556bedd7aa723a54058e161de010e284e"
+  },
+  baseDocuments: "c90be630b4d61bd39daf131c192aff080c6eaec892cfe36e77eaeddad3ba04ac",
+  documents: "c90be630b4d61bd39daf131c192aff080c6eaec892cfe36e77eaeddad3ba04ac",
+  paths: [
+    ".changeset/comments-workflow-triggers.md",
+    ".changeset/lapis-dependencies-3f9c1a7d5e20.md",
+    ".github/versioning-runtime.json",
+    "docs/bases-compatibility/report.json",
+    "package.json",
+    "packages/comments/manifest.json",
+    "packages/comments/package.json",
+    "packages/comments/src/lib/comment-store.ts",
+    "packages/comments/src/lib/workflow-triggers.test.ts",
+    "pnpm-lock.yaml",
+    "scripts/dependency-automation/reviewed-notes-design-cohort-transition.mjs",
+    "scripts/dependency-automation/reviewed-notes-design-cohort-transition.test.mjs",
+    "scripts/dependency-automation/workspace-intake.mjs",
+    "scripts/fixtures/reviewed-api-013-transition.json.gz",
+    "scripts/package-catalog.mjs",
+    "scripts/sync-package-metadata.mjs",
+    "spec/records/2026-12-12-api-013-adoption.md",
+    "spec/src/distribution.md",
+    "spec/src/native-services.md",
+    "spec/src/plugins/comments/index.md",
+    "spec/src/spec-governance.md",
+    "spec/src/verification.md"
+  ],
+};
+
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
 export function reviewedNotesDesignCohortTransition(data) {
@@ -189,7 +235,12 @@ export function reviewedNotesDesignCohortTransition(data) {
   const fail = () => {
     throw Error("Reviewed Notes and Design cohort transition binding mismatch");
   };
-  const receipt = [originalReceipt, localizationReceipt, designCore015Receipt].find(
+  const receipt = [
+    originalReceipt,
+    localizationReceipt,
+    designCore015Receipt,
+    api013Receipt,
+  ].find(
     (entry) => entry.sourceSha === data.sourceSha,
   );
   if (
@@ -223,5 +274,6 @@ export function reviewedNotesDesignCohortTransition(data) {
     paths: receipt.paths,
     notesDesignCohortTransition: true,
     minorSelected: receipt.minorSelected === true,
+    peersSelected: receipt.peersSelected === true,
   };
 }

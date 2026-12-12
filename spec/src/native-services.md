@@ -477,3 +477,8 @@ pull request base revision; see
 
 LP-SPEC-066 changes only the registry metadata audit; it adds no native service
 or host behavior.
+
+The API 0.13 adoption moves the private workspace to the published
+`@lapis-notes/api` `^0.13.0` host and raises the Comments API peer for workflow
+triggers under a one-use reviewed receipt bound to the pull request base
+revision; see [API 0.13 adoption](../records/2026-12-12-api-013-adoption.md).
