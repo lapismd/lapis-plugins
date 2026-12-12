@@ -1,5 +1,15 @@
 # Comments
 
+## 0.3.0
+
+### Minor Changes
+
+- [#206](https://github.com/lapismd/lapis-plugins/pull/206) [`ba90d63`](https://github.com/lapismd/lapis-plugins/commit/ba90d6334fdb4d030571421deb5c0b3b68c70608) Thanks [@stevejuma](https://github.com/stevejuma)! - Declare the `comments.added`, `comments.resolved` and `comments.deleted` workflow triggers over the comment sidecar files, emit typed `CommentEvent`s from `CommentStore`, and require `@lapis-notes/api` 0.13.
+
+### Patch Changes
+
+- [#206](https://github.com/lapismd/lapis-plugins/pull/206) [`ba90d63`](https://github.com/lapismd/lapis-plugins/commit/ba90d6334fdb4d030571421deb5c0b3b68c70608) Thanks [@stevejuma](https://github.com/stevejuma)! - Update dependency @lapis-notes/api to ^0.13.0
+
 ## 0.2.1
 
 ### Patch Changes
